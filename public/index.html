@@ -79,7 +79,7 @@
   .seg button.on{background:var(--ink);color:#fff}
   .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
   .preset{text-align:left;border:1px solid var(--rule2);background:var(--paper);border-radius:8px;padding:10px 12px;color:var(--ink)}
-  .preset span{display:block;font-weight:600;font-size:15px}
+  .preset span{display:block;font-weight:600;font-size:15px;padding:4px 0}
   .preset small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
   .preset:hover{border-color:var(--ink2)}
   .preset.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--blue-weak)}
@@ -289,7 +289,11 @@
               </h3>
               <p class="hint">Pick your field, then start from a sample posting or paste your own in step 2.</p>
             </div>
-            <div class="step-body"><div class="presets" id="presets"></div></div>
+            <div class="step-body"><div class="presets" id="presets"></div>
+              <label class="field-label" for="company" style="margin-top:14px">Company name <span class="muted" style="font-weight:400">Optional</span></label>
+              <input type="text" id="company" maxlength="60" placeholder="e.g. CVS, Delta, Emory Healthcare" />
+              <p class="hint" style="margin-top:6px">Interviewing somewhere specific? The posting and the interviewer will use this name.</p>
+            </div>
           </div>
 
           <div class="step">
@@ -549,6 +553,21 @@ Nice to have: experience with pharmacy software, compounding, or bilingual (Span
 Riverbend Regional Hospital, Atlanta, GA
 Our 12-month residency supports new grads on a 32-bed med-surg unit. You'll assess and monitor patients, administer medications safely using barcode scanning, document in the EHR, educate patients and families before discharge, and escalate changes in condition using SBAR.
 Requirements: BSN (or graduating), NCLEX-RN eligible, BLS; strong prioritization and time management; calm communication in stressful situations; commitment to patient safety and teamwork.` },
+  it: { label:"IT support specialist", track:"tech", job:`IT Support Specialist I (Entry Level)
+Summit Ridge Health Partners, Atlanta, GA
+Be the first person employees call when technology breaks. You'll resolve help desk tickets by phone, chat and in person, set up laptops and accounts, troubleshoot Windows, Microsoft 365, printers and Wi-Fi, reset passwords in Active Directory, and document fixes in our knowledge base.
+Requirements: coursework or experience in IT or CS; strong troubleshooting and customer service; clear communication with non-technical users; ability to prioritize a busy ticket queue.
+Nice to have: CompTIA A+ or Network+, ServiceNow or Jira, basic PowerShell scripting.` },
+  sec: { label:"Cybersecurity analyst intern", track:"tech", job:`Cybersecurity Analyst Intern, Security Operations Center (Summer 2027)
+Ironclad Financial, Atlanta, GA
+Join our SOC team protecting a regional bank. You'll triage alerts in our SIEM, investigate phishing emails reported by employees, help run vulnerability scans, document incidents, and support tabletop exercises for incident response.
+Requirements: pursuing a degree in CS, IT or Cybersecurity; understanding of networking (TCP/IP, DNS, firewalls); familiarity with Linux and the command line; curiosity and careful documentation habits.
+Nice to have: Security+, Python scripting, CTF experience, familiarity with MITRE ATT&CK.` },
+  ma: { label:"Medical assistant", track:"healthcare", job:`Clinical Medical Assistant, Family Medicine
+Peach State Primary Care, Atlanta, GA
+Support providers in a busy family medicine clinic seeing 40+ patients a day. You'll room patients, take vital signs and medical histories, document in the EHR, give injections and vaccines under protocol, collect specimens, and schedule follow-ups and referrals.
+Requirements: medical assistant certificate (CMA or RMA preferred); BLS certification; accuracy with vitals and documentation; HIPAA compliance; warm, calm communication with patients of all ages.
+Nice to have: phlebotomy, bilingual (Spanish), Epic experience.` },
   hit: { label:"Clinical applications analyst", track:"healthcare", job:`Clinical Applications Analyst I (EHR), Entry Level
 Southern Crescent Health System, Atlanta, GA
 Support the electronic health record used by 4,000 clinicians. You'll troubleshoot tickets from nurses and pharmacists, build and test order sets and workflows, write SQL reports, support go-lives at the elbow, and translate clinical needs into technical requirements.
@@ -668,12 +687,20 @@ loadBoard(); setInterval(loadBoard, 15000);
 const employerOf = (job)=> (job.split("\n")[1]||"").split(",")[0].trim();
 function renderPresets(){
   $("presets").innerHTML = Object.entries(PRESETS).filter(([,p])=>p.track===S.track)
-    .map(([k,p])=>`<button class="preset ${S.preset===k?"on":""}" data-k="${k}"><span>${esc(p.label)}</span><small>${esc(employerOf(p.job))}</small></button>`).join("");
+    .map(([k,p])=>`<button class="preset ${S.preset===k?"on":""}" data-k="${k}"><span>${esc(p.label)}</span></button>`).join("");
   document.querySelectorAll(".preset").forEach(b=> b.onclick=()=>{
-    S.preset=b.dataset.k; $("job").value=PRESETS[S.preset].job;
+    S.preset=b.dataset.k; $("job").value=withCompany(PRESETS[S.preset].job);
     document.querySelectorAll(".preset").forEach(x=>x.classList.toggle("on", x===b));
   });
 }
+// Optional company name: swaps the sample employer in the posting for a real one
+function withCompany(job){
+  const c = ($("company").value||"").trim().slice(0,60);
+  const sample = employerOf(job);
+  return c && sample ? job.split(sample).join(c) : job;
+}
+$("company").addEventListener("input", ()=>{ if (S.preset) $("job").value = withCompany(PRESETS[S.preset].job); });
+
 function setTrack(t){
   if (S.track!==t && S.preset && PRESETS[S.preset].track!==t){ if ($("job").value===PRESETS[S.preset].job) $("job").value=""; S.preset=null; }
   S.track=t; document.querySelectorAll("#trackSeg button").forEach(b=>b.classList.toggle("on", b.dataset.track===t)); renderPresets();
