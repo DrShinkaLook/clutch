@@ -1,6 +1,21 @@
+<p align="center"><img src="docs/logo.png" alt="Clutch" width="640"></p>
+
+<p align="center"><b><a href="https://clutch.clutchkobi.workers.dev">Try it live</a></b> · Built at Tech League Champion Round, Georgia State University · Best Use of Cloudflare</p>
+
 # Clutch: interview like it's the final round
 
-Paste a real job posting. Clutch reads it, interviews you **out loud** with questions written for that exact role, grades every answer like a hiring manager, rewrites your answer into a stronger version, and gives you a 5-day plan to close the gap. Your score goes on a live leaderboard.
+Paste a real job posting. Clutch reads it, interviews you **out loud** with questions written for that exact role, grades every answer like a hiring manager, and gives you a 5-day plan to close the gap. Tech and Healthcare tracks.
+
+## Screenshots
+
+| Set up an interview | Interview brief |
+|---|---|
+| ![Setup: choose a role, paste a posting, upload a resume](docs/1-setup.png) | ![Brief: skills, gaps, and Speak or Type per question](docs/2-brief.png) |
+| **Feedback on every answer** | **Final report** |
+| ![Score, delivery stats, job keywords and a follow-up question](docs/3-feedback.png) | ![Overall score, share link and leaderboard](docs/4-report.png) |
+
+![Leaderboard with Tech and Healthcare tabs](docs/5-leaderboard.png)
+
 
 **Hosting, database and AI models, all on Cloudflare:** Workers + Static Assets (hosting and API), D1 (SQL leaderboard and report cards), Workers AI (Llama 3.3 70B, Whisper, Deepgram Aura), and AI Gateway (analytics).
 
