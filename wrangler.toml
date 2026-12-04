@@ -1,0 +1,25 @@
+name = "clutch"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# Static frontend (public/index.html) served by Workers Static Assets.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Workers AI: LLM + Whisper speech-to-text + MeloTTS text-to-speech
+[ai]
+binding = "AI"
+
+# D1 SQL database: leaderboard + shareable report cards (tables auto-create)
+[[d1_databases]]
+binding = "DB"
+database_name = "clutch-db"
+database_id = "b28aa622-2214-4c05-bf2f-b4c7fa40ce32"
+
+# AI Gateway: logs, caching and retries for every AI call
+[vars]
+AI_GATEWAY_ID = "clutch"
+
+[observability]
+enabled = true
