@@ -83,6 +83,7 @@ Check it at `/api/health`. You want `"db":"d1"`. If D1 gives you trouble, the KV
 - **Class codes for instructors and career centers.** Students practice the same role; the instructor's private dashboard shows first score, best score and change per student.
 - **Real results on the home page** (average first try vs after retries), shown once there are at least 10 interviews.
 - **Installable on phones** as an app, with no app store.
+- **Import a posting from a link.** Greenhouse, Lever and Ashby job pages, plus any career page that publishes a standard JobPosting. LinkedIn, Indeed and Handshake don't allow other apps to read their pages, so Clutch explains how to copy and paste instead.
 - **Tech and Healthcare tracks**, with presets, resume upload, and Speak or Type per question.
 - **Follow-up questions** based on something specific you said.
 - **Shareable report card** at `/r/<id>` with a QR code (scores and plan only, no audio or transcripts).

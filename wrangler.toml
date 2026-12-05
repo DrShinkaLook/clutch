@@ -12,13 +12,12 @@ binding = "ASSETS"
 [ai]
 binding = "AI"
 
-# D1 SQL database: leaderboard + shareable report cards. Tables are created automatically.
-# 1) npx wrangler d1 create clutch-db
-# 2) paste the database_id it prints below, then uncomment these 4 lines.
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "clutch-db"
-# database_id = "PASTE_YOUR_D1_ID_HERE"
+# D1 SQL database: leaderboard, report cards, accounts, classes, progress, daily AI budget.
+# Tables are created automatically. (To make your own: npx wrangler d1 create clutch-db, then paste its id.)
+[[d1_databases]]
+binding = "DB"
+database_name = "clutch-db"
+database_id = "b28aa622-2214-4c05-bf2f-b4c7fa40ce32"
 
 # (Alternative if D1 gives you trouble: KV. npx wrangler kv namespace create LEADERBOARD, then:)
 # [[kv_namespaces]]
@@ -28,7 +27,7 @@ binding = "AI"
 # AI Gateway (optional): create one in the dashboard (AI > AI Gateway > Create, name it "clutch"),
 # then set the id below. Empty = call Workers AI directly. A wrong id falls back to direct automatically.
 [vars]
-AI_GATEWAY_ID = ""
+AI_GATEWAY_ID = "clutch"
 
 [observability]
 enabled = true

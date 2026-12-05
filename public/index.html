@@ -518,7 +518,11 @@
               <h3>Paste the job posting</h3>
               <p class="hint">The full description works best: responsibilities, requirements and nice-to-haves.</p>
             </div>
-            <div class="step-body"><textarea id="job" rows="7" aria-label="Job posting" placeholder="Paste the job description here"></textarea></div>
+            <div class="step-body">
+              <form class="joinrow" id="importForm" style="margin-top:0;margin-bottom:10px"><input type="text" id="jobUrl" maxlength="2000" placeholder="Have a link? Paste it here (company job pages work best)" aria-label="Job posting link" /><button class="ghost" type="submit" id="importBtn">Import</button></form>
+              <p class="hint hide" id="importNote" style="margin:-2px 0 10px"></p>
+              <textarea id="job" rows="7" aria-label="Job posting" placeholder="Or paste the job description here"></textarea>
+            </div>
           </div>
 
           <div class="step">
@@ -1821,6 +1825,21 @@ async function loadAdmin(){
 }
 $("adminForm").onsubmit = (e)=>{ e.preventDefault(); sessionStorage.setItem("clutch_admin", $("adminKey").value); $("adminKey").value=""; loadAdmin(); };
 if (qp.get("admin")==="1") { show("s-admin"); loadAdmin(); }
+
+// ---------- import a posting from a link ----------
+$("importForm").onsubmit = async (e)=>{
+  e.preventDefault();
+  const url = $("jobUrl").value.trim(); if (!url) return;
+  const note=$("importNote"); $("importBtn").disabled=true; note.classList.remove("hide"); note.style.color=""; note.innerHTML='<span class="spinner"></span>Reading the posting';
+  try{
+    const r = await fetch("/api/import-job", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ url }) });
+    const d = await r.json().catch(()=>({}));
+    if (!r.ok || !d.text) throw new Error(d.error || "Couldn't read that link. Paste the description instead.");
+    $("job").value = d.text; S.preset=null; renderPresets();
+    note.textContent = `Imported from ${d.source}. Check it looks right, then keep going.`;
+  }catch(err){ note.style.color="var(--bad)"; note.textContent = err.message; $("job").focus(); }
+  finally{ $("importBtn").disabled=false; }
+};
 </script>
 </body>
 </html>

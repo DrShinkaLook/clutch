@@ -15,6 +15,7 @@ import { BANK, BANK_KEYWORDS, BANK_ROLES, pickThree, pickOne, dailyFor, bankFor,
 //   POST /api/class, GET /api/class/:code, GET /api/class/:code/results?key=   class codes for career centers and instructors
 //   POST /api/account/signup|login|password   simple username + password accounts (hashed with PBKDF2)
 //   GET  /api/admin/accounts, POST /api/admin/reset   owner-only (ADMIN_KEY secret): list accounts, reset a password
+//   POST /api/import-job  job link -> posting text (Greenhouse, Lever and Ashby public feeds, or the page's schema.org JobPosting)
 //   GET  /api/stats       real, aggregate results: average first try vs after retries
 //   GET  /auth/:provider(/callback), POST /auth/logout   Sign in with LinkedIn, Google or Microsoft (OpenID Connect)
 // Every AI response carries `_meta`: [{ model, ms, gateway }] for the "Under the hood" panel.
@@ -91,6 +92,7 @@ export default {
       if (p === "/api/progress") return await progress(req, env);
       if (p === "/api/stats") return await stats(env);
       if (p === "/api/ask" && req.method === "POST") return await ask(req, env);
+      if (p === "/api/import-job" && req.method === "POST") return await importJob(req);
       if (p === "/api/account/signup" && req.method === "POST") return await signup(req, env);
       if (p === "/api/account/login" && req.method === "POST") return await login(req, env);
       if (p === "/api/account/password" && req.method === "POST") return await changePassword(req, env);
@@ -825,6 +827,94 @@ async function quick(req, env) {
 }
 
 const shortQ = (q) => { const s = String(q || ""); if (s.length <= 140) return s; const cut = s.slice(0, 140); return cut.slice(0, cut.lastIndexOf(" ")) + "..."; };
+// ---------- Import a job posting from a link ----------
+// Uses only public, documented sources: Greenhouse, Lever and Ashby publish job feeds for exactly this, and many career
+// pages embed a schema.org JobPosting for search engines. LinkedIn, Indeed and Handshake don't allow automated reading,
+// so those links get instructions instead of a scrape.
+const BLOCKED_JOB_SITES = [
+  [/(^|\.)linkedin\.com$/i, "LinkedIn"],
+  [/(^|\.)indeed\.com$/i, "Indeed"],
+  [/(^|\.)joinhandshake\.com$/i, "Handshake"],
+  [/(^|\.)glassdoor\.com$/i, "Glassdoor"],
+  [/(^|\.)ziprecruiter\.com$/i, "ZipRecruiter"],
+];
+function htmlToText(html) {
+  const ent = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', mdash: "-", ndash: "-", hellip: "...", bull: "-" };
+  const dec = (s) => String(s || "").replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, c) => (c[0] === "#" ? String.fromCodePoint(c[1].toLowerCase() === "x" ? parseInt(c.slice(2), 16) : parseInt(c.slice(1), 10)) : ent[c.toLowerCase()] ?? m));
+  let s = String(html || "");
+  if (/&lt;\/?[a-z]/i.test(s) && !/<\/?[a-z][^>]*>/i.test(s)) s = dec(s); // Greenhouse sends escaped HTML
+  s = s.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<li[^>]*>/gi, "\n- ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|h[1-6]|ul|ol|li|tr)>/gi, "\n")
+    .replace(/<[^>]+>/g, "");
+  return dec(s).replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").replace(/\n+- /g, "\n- ").trim();
+}
+async function fetchWithLimit(url, accept) {
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(url, { headers: { accept, "user-agent": "ClutchBot/1.0 (+https://clutch.clutchkobi.workers.dev; imports one job posting a person asked for)" }, redirect: "follow", signal: ctl.signal });
+    if (!r.ok) return null;
+    const buf = await r.arrayBuffer();
+    if (buf.byteLength > 2_000_000) return null;
+    return new TextDecoder().decode(buf);
+  } catch { return null; } finally { clearTimeout(to); }
+}
+function findJobPosting(node) {
+  if (!node || typeof node !== "object") return null;
+  if (Array.isArray(node)) { for (const x of node) { const f = findJobPosting(x); if (f) return f; } return null; }
+  const t = node["@type"]; if (t === "JobPosting" || (Array.isArray(t) && t.includes("JobPosting"))) return node;
+  return findJobPosting(node["@graph"]);
+}
+function postingText(title, company, location, body) {
+  return clip([title, [company, location].filter(Boolean).join(", "), "", body].filter((x, i) => i === 2 || x).join("\n"), 6000).trim();
+}
+async function importJob(req) {
+  const { url: raw = "" } = await req.json().catch(() => ({}));
+  let u;
+  try { u = new URL(String(raw).trim().slice(0, 2000)); } catch { return json({ error: "That doesn't look like a link. Copy the full address, starting with https://" }, 400); }
+  if (!/^https?:$/.test(u.protocol) || u.port || /^(localhost|\d+\.\d+\.\d+\.\d+|\[.*\])$/i.test(u.hostname) || !u.hostname.includes("."))
+    return json({ error: "Use a public job posting link that starts with https://" }, 400);
+  const host = u.hostname.toLowerCase();
+  const blocked = BLOCKED_JOB_SITES.find(([re]) => re.test(host));
+  if (blocked) return json({ blocked: true, site: blocked[1], error: `${blocked[1]} doesn't let other apps read its job pages. Open the posting, select the description, copy it and paste it below. Tip: if the posting has an "Apply on company site" button, paste that link instead. It usually works.` }, 422);
+  const parts = u.pathname.split("/").filter(Boolean);
+  try {
+    // Greenhouse: boards.greenhouse.io/{board}/jobs/{id} or job-boards.greenhouse.io/{board}/jobs/{id}
+    if (/(^|\.)greenhouse\.io$/.test(host) && parts.length >= 3 && parts[1] === "jobs" && /^\d+$/.test(parts[2])) {
+      const d = JSON.parse((await fetchWithLimit(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(parts[0])}/jobs/${parts[2]}`, "application/json")) || "null");
+      if (d?.title) return json({ source: "Greenhouse", text: postingText(d.title, d.company_name || "", d.location?.name || "", htmlToText(d.content)) });
+    }
+    // Lever: jobs.lever.co/{company}/{id} (or jobs.eu.lever.co)
+    if (/^jobs\.(eu\.)?lever\.co$/.test(host) && parts.length >= 2) {
+      const api = host.includes(".eu.") ? "https://api.eu.lever.co" : "https://api.lever.co";
+      const d = JSON.parse((await fetchWithLimit(`${api}/v0/postings/${encodeURIComponent(parts[0])}/${encodeURIComponent(parts[1])}`, "application/json")) || "null");
+      if (d?.text) {
+        const lists = (d.lists || []).map((l) => `${l.text}\n${htmlToText(l.content)}`).join("\n\n");
+        return json({ source: "Lever", text: postingText(d.text, parts[0], d.categories?.location || "", [d.descriptionPlain || htmlToText(d.description), lists, d.additionalPlain || ""].filter(Boolean).join("\n\n")) });
+      }
+    }
+    // Ashby: jobs.ashbyhq.com/{org}/{jobId}
+    if (host === "jobs.ashbyhq.com" && parts.length >= 2) {
+      const d = JSON.parse((await fetchWithLimit(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(parts[0])}`, "application/json")) || "null");
+      const j = (d?.jobs || []).find((x) => x.id === parts[1]);
+      if (j) return json({ source: "Ashby", text: postingText(j.title, parts[0], j.location || "", j.descriptionPlain || htmlToText(j.descriptionHtml)) });
+    }
+    // Any other career page: the schema.org JobPosting that pages embed for search engines.
+    const html = await fetchWithLimit(u.toString(), "text/html");
+    if (html) {
+      for (const m of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+        let data; try { data = JSON.parse(m[1].trim()); } catch { continue; }
+        const jp = findJobPosting(data);
+        if (jp && jp.title) {
+          const org = typeof jp.hiringOrganization === "string" ? jp.hiringOrganization : jp.hiringOrganization?.name || "";
+          const loc = [].concat(jp.jobLocation || []).map((l) => [l?.address?.addressLocality, l?.address?.addressRegion].filter(Boolean).join(", ")).filter(Boolean)[0] || "";
+          return json({ source: "the employer's page", text: postingText(htmlToText(jp.title), htmlToText(org), loc, htmlToText(jp.description)) });
+        }
+      }
+    }
+  } catch (err) { console.error(err); }
+  return json({ error: "Couldn't read a job posting from that page. Open it, copy the description, and paste it below." }, 422);
+}
+
 // Next steps come straight from the weakest answers and their fixes. Nothing generic.
 function nextSteps(groups, lang) {
   const es = lang === "es";
