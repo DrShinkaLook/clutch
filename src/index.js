@@ -80,8 +80,11 @@ export default {
         const len = Number(req.headers.get("content-length") || 0);
         const cap = p === "/api/transcribe" || p === "/api/resume" ? 9_000_000 : 200_000;
         if (len > cap) return json({ error: "That request is too large." }, 413);
-        if (p !== "/api/leaderboard" && !allow(req.headers.get("cf-connecting-ip") || "local"))
+        const ip = req.headers.get("cf-connecting-ip") || "local";
+        if (p !== "/api/leaderboard" && !allow(ip))
           return json({ error: "Too many requests at once. Wait a few seconds and try again." }, 429);
+        if ((p === "/api/account/signup" && !allowN("su:" + ip, 5, 3600_000)) || (p === "/api/account/login" && !allowN("li:" + ip, 30, 600_000)) || (p.startsWith("/api/admin/") && !allowN("ad:" + ip, 30, 600_000)))
+          return json({ error: "Too many attempts from this network. Try again later." }, 429);
       }
       if (p === "/api/health")
         return json({ ok: true, ai: !!env.AI, db: env.DB ? "d1" : env.LB ? "kv" : "memory", gateway: env.AI_GATEWAY_ID || null });
@@ -115,7 +118,7 @@ export default {
       if (p === "/api/leaderboard") return await leaderboard(req, env);
       if (p.startsWith("/r/")) return await sharePage(p.slice(3), env);
       if (p.startsWith("/api/")) return json({ error: "Not found" }, 404);
-      if (env.ASSETS) return env.ASSETS.fetch(req);
+      if (env.ASSETS) return withSecurityHeaders(await env.ASSETS.fetch(req));
       return new Response("Not found", { status: 404 });
     } catch (e) {
       if (e instanceof LimitError) return limitResponse();
@@ -133,8 +136,19 @@ function limitResponse() {
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
   });
+}
+// Pages can't be framed by other sites (clickjacking), files are never content-sniffed, links don't leak full URLs,
+// and only this site may use the microphone.
+function withSecurityHeaders(res) {
+  const r = new Response(res.body, res);
+  r.headers.set("x-content-type-options", "nosniff");
+  r.headers.set("x-frame-options", "DENY");
+  r.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  r.headers.set("permissions-policy", "microphone=(self), camera=(), geolocation=()");
+  r.headers.set("strict-transport-security", "max-age=31536000");
+  return r;
 }
 const clip = (s, n) => String(s ?? "").slice(0, n);
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(n) || 0)));
@@ -250,6 +264,7 @@ async function d1(env) {
       env.DB.prepare(`CREATE TABLE IF NOT EXISTS tts_cache (key TEXT PRIMARY KEY, audio TEXT NOT NULL, at INTEGER)`),
       env.DB.prepare(`CREATE TABLE IF NOT EXISTS outcomes (report_id TEXT PRIMARY KEY, track TEXT, first_avg INTEGER, overall INTEGER, retried INTEGER, at INTEGER)`),
     ]);
+    try { await env.DB.prepare("ALTER TABLE accounts ADD COLUMN pw_changed INTEGER DEFAULT 0").run(); } catch {} // already there
     schemaReady = true;
   }
   return env.DB;
@@ -323,6 +338,15 @@ function allow(ip) {
   if (arr.length >= RATE.limit) { hits.set(ip, arr); return false; }
   arr.push(now); hits.set(ip, arr);
   if (hits.size > 5000) hits.clear();
+  return true;
+}
+const hitsN = new Map();
+function allowN(key, limit, windowMs) {
+  const now = Date.now();
+  const arr = (hitsN.get(key) || []).filter((t) => now - t < windowMs);
+  if (arr.length >= limit) { hitsN.set(key, arr); return false; }
+  arr.push(now); hitsN.set(key, arr);
+  if (hitsN.size > 5000) hitsN.clear();
   return true;
 }
 // Catch disguised injections: 1gn0r3, i.g.n.o.r.e, extra spacing
@@ -853,6 +877,11 @@ async function fetchWithLimit(url, accept) {
   try {
     const r = await fetch(url, { headers: { accept, "user-agent": "ClutchBot/1.0 (+https://clutch.clutchkobi.workers.dev; imports one job posting a person asked for)" }, redirect: "follow", signal: ctl.signal });
     if (!r.ok) return null;
+    try {
+      const final = new URL(r.url || url);
+      if (final.protocol !== "https:" && final.protocol !== "http:") return null;
+      if (/^(localhost|\d+\.\d+\.\d+\.\d+|\[.*\])$/i.test(final.hostname) || BLOCKED_JOB_SITES.some(([re]) => re.test(final.hostname))) return null;
+    } catch { return null; }
     const buf = await r.arrayBuffer();
     if (buf.byteLength > 2_000_000) return null;
     return new TextDecoder().decode(buf);
@@ -1163,7 +1192,7 @@ ${Array.isArray(r.next_steps) && r.next_steps.length ? `<section class="p"><h2>N
     .join("")}</table></section>` : ""}
 <p class="m" style="text-align:center;margin-top:24px">Scores come from an AI mock interview on Clutch. Runs on Cloudflare Workers, D1 and Workers AI.</p>
 </main></body></html>`;
-  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+  return withSecurityHeaders(new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } }));
 }
 
 async function leaderboard(req, env) {
@@ -1241,7 +1270,13 @@ async function getUser(req, env) {
   if (!body || !sig || (await hmac(env, body)) !== sig) return null;
   try {
     const u = JSON.parse(unb64uText(body));
-    return u.exp > Date.now() ? u : null;
+    if (!(u.exp > Date.now())) return null;
+    // Username accounts: the session ends if the account was deleted or its password changed after sign-in.
+    if (String(u.uid).startsWith("u_") && env.DB) {
+      const a = await (await d1(env)).prepare("SELECT pw_changed FROM accounts WHERE id = ?").bind(u.uid.slice(2)).first();
+      if (!a || (a.pw_changed || 0) > (u.iat || 0)) return null;
+    }
+    return u;
   } catch { return null; }
 }
 async function me(req, env) {
@@ -1300,7 +1335,7 @@ async function authCallback(req, env, url, name) {
   return new Response(null, { status: 302, headers });
 }
 async function sessionCookie(env, u) {
-  const body = b64uText(JSON.stringify({ ...u, exp: Date.now() + 30 * 86400_000 }));
+  const body = b64uText(JSON.stringify({ ...u, iat: Date.now(), exp: Date.now() + 30 * 86400_000 }));
   return `clutch_user=${body}.${await hmac(env, body)}; Path=/; Max-Age=${30 * 86400}; HttpOnly; Secure; SameSite=Lax`;
 }
 
@@ -1335,6 +1370,8 @@ async function signup(req, env) {
   if (email && !EMAIL.test(email)) return json({ error: "That email doesn't look right. You can also leave it blank." }, 400);
   const db = await d1(env);
   if (await db.prepare("SELECT id FROM accounts WHERE username = ?").bind(username).first()) return json({ error: "That username is taken." }, 409);
+  if (email && (await db.prepare("SELECT id FROM accounts WHERE email = ? COLLATE NOCASE").bind(email).first())) return json({ error: "That email is already on an account. Sign in instead, or leave email blank." }, 409);
+  if (email.includes("@") && email.toLowerCase() === username.toLowerCase()) return json({ error: "Pick a username that isn't your email." }, 400);
   const { hash, salt } = await hashPassword(password);
   const id = newId(16);
   await db.prepare("INSERT INTO accounts (id, username, email, pw_hash, salt, created_at, last_login) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(id, username, email, hash, salt, Date.now(), Date.now()).run();
@@ -1371,13 +1408,16 @@ async function changePassword(req, env) {
   if (!sameString(hash, a.pw_hash)) return json({ error: "Your current password isn't right." }, 401);
   const next = String(b.next || ""); const bad = pwProblem(next); if (bad) return json({ error: bad }, 400);
   const n = await hashPassword(next);
-  await db.prepare("UPDATE accounts SET pw_hash = ?, salt = ?, must_change = 0 WHERE id = ?").bind(n.hash, n.salt, a.id).run();
-  return json({ ok: true });
+  const now = Date.now();
+  await db.prepare("UPDATE accounts SET pw_hash = ?, salt = ?, must_change = 0, pw_changed = ? WHERE id = ?").bind(n.hash, n.salt, now - 1, a.id).run();
+  // Other devices are signed out; this one gets a fresh session.
+  return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json", "set-cookie": await sessionCookie(env, { uid: u.uid, name: u.name, pic: "", via: "password" }) } });
 }
 // Owner-only. The ADMIN_KEY secret is checked on every request; nothing here ever returns a password or a hash.
 async function isAdmin(req, env) {
-  const k = req.headers.get("x-admin-key") || "";
-  return !!(env.ADMIN_KEY && k && sameString(await sha256hex(k), await sha256hex(env.ADMIN_KEY)));
+  const k = (req.headers.get("x-admin-key") || "").trim();
+  const real = String(env.ADMIN_KEY || "").trim();
+  return !!(real.length >= 16 && k && sameString(await sha256hex(k), await sha256hex(real)));
 }
 async function adminAccounts(req, env) {
   if (!env.ADMIN_KEY) return json({ error: "Set the ADMIN_KEY secret first." }, 403);
@@ -1393,7 +1433,7 @@ async function adminReset(req, env) {
   if (!a) return json({ error: "Account not found." }, 404);
   const temp = Array.from(crypto.getRandomValues(new Uint8Array(10)), (x) => CODE_CHARS[x % CODE_CHARS.length]).join("").toLowerCase();
   const n = await hashPassword(temp);
-  await db.prepare("UPDATE accounts SET pw_hash = ?, salt = ?, failed = 0, locked_until = 0, must_change = 1 WHERE id = ?").bind(n.hash, n.salt, a.id).run();
+  await db.prepare("UPDATE accounts SET pw_hash = ?, salt = ?, failed = 0, locked_until = 0, must_change = 1, pw_changed = ? WHERE id = ?").bind(n.hash, n.salt, Date.now(), a.id).run();
   return json({ ok: true, username: a.username, temp_password: temp });
 }
 
