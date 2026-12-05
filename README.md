@@ -34,11 +34,13 @@ It's a work in progress. Issues and ideas are welcome.
 
 | Home | Interview brief |
 |---|---|
-| ![Home: try a 60-second interview, why Clutch exists](docs/1-home.png) | ![Brief: skills, gaps, and Speak or Type per question](docs/2-brief.png) |
-| **Feedback, with a retry** | **Final report** |
-| ![Score up 16 points on a retry, quotes from the answer, patient safety check](docs/3-feedback.png) | ![Report grouped by question, with first and best tries](docs/4-report.png) |
+| ![Home: headline, two ways to start, and a sample report card](docs/1-home.png) | ![Brief: skills the job wants, gaps to cover, and Speak or Type per question](docs/2-brief.png) |
+| **Feedback on one answer** | **Final report** |
+| ![A 90 with quotes from the answer and a rule-based patient safety check](docs/3-feedback.png) | ![Overall score, hiring signal and actions to share or practice again](docs/4-report.png) |
 
-![Leaderboard with Tech and Healthcare tabs](docs/5-leaderboard.png)
+<p align="center"><img src="docs/5-phone.png" alt="Clutch on a phone" width="300"></p>
+
+Screenshots are from the live site with real AI feedback.
 
 **Hosting, database and AI models, all on Cloudflare:** Workers + Static Assets (hosting and API), D1 (SQL leaderboard and report cards), Workers AI (Llama 3.3 70B, Whisper, Deepgram Aura), and AI Gateway (analytics).
 

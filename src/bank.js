@@ -377,6 +377,20 @@ const ROLE_RULES = {
   },
   generic: { who: "your supervisor", escalate: /\b(supervisor|manager|provider|nurse|pharmacist|doctor)\b/i, clinical: /x^/, scope: [], scopeWhy: "", scopeWarn: "" },
 };
+// "I wouldn't guess" or "I'd never give it anyway" must not count as the unsafe thing.
+// A match is ignored when a negation sits just before it in the same clause.
+const NEG = /\b(?:not|never|no|without|avoid|instead\s+of|rather\s+than|nunca|sin|en\s+vez\s+de)\b|n['’]t\b/i;
+export function saidUnsafe(re, text) {
+  const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+  let m;
+  while ((m = g.exec(text))) {
+    const head = text.slice(Math.max(0, m.index - 40), m.index);
+    const clause = head.split(/[.,;:!?]/).pop();
+    if (!NEG.test(clause)) return true;
+    if (!m[0].length) g.lastIndex++;
+  }
+  return false;
+}
 export function safetyCheck(answer, role = "pharm") {
   const R = ROLE_RULES[role] || ROLE_RULES.generic;
   const a = String(answer || "");
@@ -392,14 +406,14 @@ export function safetyCheck(answer, role = "pharm") {
       ? { level: "bad", label: "Privacy slip", why: "You shared something that could identify a patient (a name, birth date or phone number). In an interview, say “a patient.”" }
       : { level: "ok", label: "Patient privacy", why: "No patient names or identifiers in your answer." }
   );
-  if (R.scope.some((re) => re.test(a)))
+  if (R.scope.some((re) => saidUnsafe(re, a)))
     items.push(R.clinical.test(a) ? { level: "warn", label: "Scope of practice", why: R.scopeWarn } : { level: "bad", label: "Scope of practice", why: R.scopeWhy });
   items.push(
     R.escalate.test(a)
       ? { level: "ok", label: "Escalation", why: `You named who makes the call: ${R.who}.` }
       : { level: "warn", label: "Escalation", why: `Say who you'd bring in. Interviewers listen for you getting ${R.who}.` }
   );
-  if (/\b(guess(?:ed)?|probably fine|just (?:filled|sent|gave) it|figured it was (?:fine|okay|ok)|adivin[eé]|seguro estaba bien)\b/i.test(a))
+  if (saidUnsafe(/\b(?:guess(?:ed)?|probably fine|just (?:filled|sent|gave) it|figured it was (?:fine|okay|ok)|seguro estaba bien)\b|\badivin(?:é|e\b)/i, a))
     items.push({ level: "bad", label: "Guessing", why: "Never guess in patient care. Stop, check, and ask." });
   if (/\b(double[- ]?check(?:ed)?|verif(?:y|ied)|confirm(?:ed)?|scann?(?:ed)?|NDC|re-?read|recount(?:ed)?|recheck(?:ed)?|two\s+(?:patient\s+)?identifiers|date\s+of\s+birth|name\s+band|wristband|verific|confirm[eé]|revis[eé])\b/i.test(a))
     items.push({ level: "ok", label: "Verification", why: "You described a concrete check before acting." });

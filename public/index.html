@@ -1170,9 +1170,10 @@ function browserSay(text){
   });
 }
 let sayToken=0, sayResolve=null;
+function turnText(){ if (!$("resultArea").classList.contains("hide")) return "Answer scored. Read your feedback."; return $("recRow").classList.contains("hide") ? "Your turn. Type your answer." : "Your turn. Press the mic to answer."; }
 async function say(text, opts={}){
   const my=++sayToken;
-  if (S.muted || !text){ if (!S.recording) setStatus("Your turn. Press the mic to answer.", null); return; }
+  if (S.muted || !text){ if (!S.recording) setStatus(turnText(), null); return; }
   setStatus("Interviewer is speaking","talk");
   let spoke=false;
   if (S.serverVoice !== false){
@@ -1190,7 +1191,7 @@ async function say(text, opts={}){
   }
   if (my!==sayToken) return;
   if (!spoke && !S.muted) await browserSay(text);
-  if (my===sayToken && !S.recording) setStatus("Your turn. Press the mic to answer.", null);
+  if (my===sayToken && !S.recording) setStatus(turnText(), null);
 }
 function stopTalking(){ sayToken++; try{ currentAudio?.pause(); currentAudio=null; }catch{} try{ speechSynthesis.cancel(); }catch{} try{ sayResolve?.(); }catch{} sayResolve=null;
   if (!S.recording) $("orb").classList.remove("talking"); }
@@ -1562,7 +1563,7 @@ function renderResult(g, a){
     $("deltaWrap").classList.remove("hide");
   } else $("deltaWrap").classList.add("hide");
   const ev=g.evidence||{};
-  ["clarity","structure","depth","relevance"].forEach((k,i)=>{ const row=$("bars").children[i]; if (row && ev[k]) row.insertAdjacentHTML("afterend", `<div class="ev">From your answer: “${esc(ev[k])}”</div>`); });
+  const barRows=[...$("bars").children]; ["clarity","structure","depth","relevance"].forEach((k,i)=>{ const row=barRows[i]; if (row && ev[k]) row.insertAdjacentHTML("afterend", `<div class="ev">From your answer: “${esc(ev[k])}”</div>`); });
   if (g.safety){
     const icon={ok:flag("ok","OK"),warn:flag("warn","Check"),bad:flag("bad","Flag")};
     $("safetyItems").innerHTML = g.safety.items.map(x=>`<div class="it">${icon[x.level]}<b>${esc(x.label)}</b><small>${esc(x.why)}</small></div>`).join("");

@@ -694,6 +694,7 @@ CALIBRATION. Be realistic, not harsh. Grade the way a real hiring manager would 
 Specific details count as much as numbers; never require metrics. Spoken answers are naturally less polished than written ones.
 Never lower a score for accent, dialect, grammar, filler words, or words that look like transcription mistakes. Judge what they meant.
 The breakdown uses the same scale: 7 out of 10 is a solid answer.
+Fixes must fit what this role is allowed to do. For healthcare roles, never tell the candidate to counsel patients, give clinical advice, or call the prescriber about a clinical problem themselves; the right move is to bring in the pharmacist, nurse or provider. If the answer is already excellent, give small polish ideas. Never write "none" or "nothing to improve" as a fix.
 Return JSON:
 {
  "score": integer 0-100,
@@ -1013,11 +1014,14 @@ async function importJob(req) {
 // Next steps come straight from the weakest answers and their fixes. Nothing generic.
 function nextSteps(groups, lang) {
   const es = lang === "es";
-  const steps = [...groups].sort((a, b) => a.best - b.best).slice(0, 3).map((g) => ({
+  const useful = (f) => f && !/^\s*(none|n\/a|nothing|no (?:changes|fixes|improvements?) needed|continue to)/i.test(f);
+  const steps = [...groups].filter((g) => g.best < 85).sort((a, b) => a.best - b.best).slice(0, 3).map((g) => ({
     task: es ? `Responde otra vez: "${shortQ(g.q)}"` : `Answer this one again: "${shortQ(g.q)}"`,
-    fix: clip(g.fixes?.[0] || "", 200),
+    fix: clip((g.fixes || []).find(useful) || (es ? "Termina con lo que pasó al final." : "Finish with what happened in the end."), 200),
     score: g.best,
   }));
+  const top = [...groups].sort((a, b) => b.best - a.best)[0];
+  if (steps.length < 3 && top && top.best >= 85) steps.push({ task: es ? `Guarda tu mejor respuesta en "Mis historias": "${shortQ(top.q)}"` : `Save your best answer to My stories: "${shortQ(top.q)}"`, fix: es ? "Podrás reutilizarla en la entrevista real." : "You can reuse that story in the real interview.", score: top.best });
   if (steps.length < 3) steps.push({ task: es ? "Responde la pregunta del día tres días seguidos." : "Answer the Question of the day three days in a row.", fix: es ? "Una pregunta al día mantiene tus respuestas listas." : "One question a day keeps your answers ready.", score: null });
   return steps;
 }
@@ -1225,22 +1229,23 @@ async function sharePage(id, env) {
 <title>${esc(r.name)}'s interview report card, Clutch</title>
 <meta property="og:title" content="${esc(r.name)} scored ${r.overall}/100 on a ${esc(r.role)} mock interview">
 <meta property="og:description" content="${esc(r.headline)}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&text=Clutch&display=swap" rel="stylesheet"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131b2e'/%3E%3Cpath d='M20.6 11.2A6.6 6.6 0 1 0 20.6 20.8' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round'/%3E%3Crect x='21.6' y='22.6' width='6' height='2.4' rx='1' fill='%237fa3ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&text=Clutch&display=swap" rel="stylesheet"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131b2e'/%3E%3Cpath d='M20.6 11.2A6.6 6.6 0 1 0 20.6 20.8' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round'/%3E%3Crect x='21.6' y='22.6' width='6' height='2.4' rx='1' fill='%2361c3a8'/%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#131b2e;font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif}
-.nav{background:#fff;border-bottom:1px solid #e1e5ec}.nav div{max-width:720px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between}
-.brand{display:inline-flex;align-items:flex-end;font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;font-size:20px;color:#131b2e;text-decoration:none;line-height:1}.brand .c{display:inline-grid;place-items:center;width:.8em;height:1.2em;padding-bottom:.06em;background:#131b2e;color:#fff;border-radius:3px;margin-right:.06em}.brand .cur{display:inline-block;width:.55em;height:.12em;margin:0 0 .06em .22em;background:#1d4ed8;border-radius:1px}
+*{box-sizing:border-box}body{margin:0;background:#f5f7f6;color:#19191d;font:16px/1.55 Inter,system-ui,sans-serif}
+.nav{background:#fff;border-bottom:1px solid #e6e8ef}.nav div{max-width:720px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:inline-flex;align-items:flex-end;font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;font-size:20px;color:#131b2e;text-decoration:none;line-height:1}.brand .c{display:inline-grid;place-items:center;width:.8em;height:1.2em;padding-bottom:.06em;background:#131b2e;color:#fff;border-radius:3px;margin-right:.06em}.brand .cur{display:inline-block;width:.55em;height:.12em;margin:0 0 .06em .22em;background:#0e6156;border-radius:1px}
 .w{max-width:720px;margin:0 auto;padding:28px 20px 60px}
-.p{background:#fff;border:1px solid #e1e5ec;border-radius:10px;padding:26px;margin-top:16px}
+.p{background:#fff;border-radius:16px;padding:26px;margin-top:16px;box-shadow:0 0 0 1px rgba(25,25,29,.06),0 14px 34px -22px rgba(25,25,29,.28)}
 .head{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
 .score{width:104px;height:104px;border-radius:50%;border:8px solid ${color};display:grid;place-items:center;text-align:center;line-height:1;flex:none}
 .score b{font-size:34px;color:${color};display:block}.score small{font-size:12px;color:#677189}
 .pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid #cfd5df;margin-right:6px}
-h1{font-size:24px;line-height:1.25;margin:8px 0 4px;letter-spacing:-.015em}h2{font-size:17px;margin:0 0 6px}
+h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;margin:8px 0 6px;letter-spacing:-.01em}h2{font-size:17px;margin:0 0 6px}
 .m{color:#677189;font-size:14px}
 table{width:100%;border-collapse:collapse}td{padding:12px 0;border-top:1px solid #e1e5ec;vertical-align:top;font-size:15px}
 td.t{width:100px;color:#677189;font-size:14px;padding-right:10px}td.t::first-letter{text-transform:uppercase}td.s{width:48px;text-align:right;font-weight:700}
-.btn{display:inline-block;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:600;padding:11px 18px;border-radius:8px}
+.btn{display:inline-block;background:#0e6156;color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:999px}.btn:hover{background:#094a42}
+@media(max-width:520px){.nav .btn{padding:9px 14px;font-size:14px}.p{padding:20px}td.t{width:70px}}
 </style></head><body>
 <nav class="nav"><div><a class="brand" href="/" aria-label="Clutch home"><span class="c">C</span>lutch<span class="cur"></span></a><a class="btn" href="/">Practice your own interview</a></div></nav>
 <main class="w">
