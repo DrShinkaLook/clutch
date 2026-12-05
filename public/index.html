@@ -236,6 +236,45 @@
   @media(max-width:700px){table.lb .hide-sm{display:none}}
   #leaderboard,#scoring{scroll-margin-top:88px}
   .seeall{display:inline-block;margin-top:12px;font-size:14px;font-weight:600}
+  /* hero + impact */
+  .hero-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px}
+  .btn.big{padding:14px 22px;font-size:16px}
+  .intro .hero-note{font-size:14px;color:var(--muted)}
+  .why{margin-top:28px;padding:22px 24px}
+  .why h2{font-size:17px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:14px}
+  @media(max-width:760px){.stats{grid-template-columns:1fr}}
+  .stat-big b{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+  .stat-big p{font-size:14px;color:var(--ink2);margin-top:6px}
+  .stat-big a{font-size:12px;color:var(--muted)}
+  .founder{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink2)}
+  /* account */
+  .li-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #0a66c2;background:#0a66c2;color:#fff;border-radius:8px;padding:7px 12px;font-size:14px;font-weight:600;text-decoration:none}
+  .li-btn:hover{background:#004182;border-color:#004182}
+  .li-btn svg{flex:none}
+  .acct{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}
+  .acct img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--canvas)}
+  .acct button{border:0;background:none;color:var(--muted);font-size:13px;padding:0;text-decoration:underline}
+  @media(max-width:860px){.acct span{display:none}.li-btn{font-size:0;gap:0;padding:8px}}
+  /* result: delta, evidence, safety */
+  .delta{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;margin-top:8px}
+  .delta.up{background:var(--good-weak);color:var(--good)} .delta.down{background:var(--bad-weak);color:var(--bad)} .delta.same{background:var(--canvas);color:var(--ink2)}
+  .crit .ev{grid-column:1 / -1;font-size:13px;color:var(--muted);margin:-2px 0 4px;font-style:italic}
+  .safety{margin-top:18px;border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
+  .safety h4{font-size:14px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+  .safety h4 span{font-weight:500;color:var(--muted)}
+  .safety .it{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:7px 0;border-top:1px solid var(--rule);font-size:14px}
+  .safety .it:first-of-type{border-top:0}
+  .safety .it small{grid-column:2;color:var(--muted);font-size:13px}
+  .capnote{margin-top:10px;font-size:14px;color:var(--bad)}
+  .domain{font-size:13px;color:var(--muted)}
+  .countdown{font-size:14px;color:var(--bad);font-weight:600}
+  /* progress */
+  .prog li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--rule);font-size:14px}
+  .prog small{color:var(--muted);font-size:13px}
+  .improve{display:flex;gap:26px;flex-wrap:wrap;margin-top:6px}
+  .improve b{display:block;font-size:26px}
+  .improve span{font-size:13px;color:var(--muted)}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:8px;z-index:20;font-size:15px;max-width:90vw}
   .spinner{width:14px;height:14px;border:2px solid var(--rule2);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:-2px;margin-right:6px}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -262,6 +301,8 @@
     </div>
     <div class="nav-right">
       <span class="cf" title="Workers, D1, Workers AI and AI Gateway"><b></b>Built on Cloudflare</span>
+      <a class="li-btn hide" id="liBtn" href="/auth/linkedin" aria-label="Continue with LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>Continue with LinkedIn</a>
+      <div class="acct hide" id="acct"><img id="acctPic" alt="" /><span id="acctName"></span><button id="logoutBtn">Sign out</button></div>
       <button class="voice" id="muteBtn" aria-pressed="true" title="Turn the interviewer's voice on or off">Voice on</button>
     </div>
   </div>
@@ -274,9 +315,23 @@
     <div class="grid">
       <div>
         <div class="intro">
-          <h1>Practice the interview before the interview.</h1>
-          <p>Clutch reads the job posting you're applying to, asks you the questions that employer would ask, out loud, and scores each answer the way a hiring manager would.</p>
+          <h1>Interview coaching shouldn't depend on who you know.</h1>
+          <p>Clutch is a free mock interviewer you talk to. It asks the questions your employer would ask, out loud, scores you like a hiring manager, and shows you getting better each time you try again.</p>
+          <div class="hero-cta">
+            <button class="btn big" id="quickBtn">Try a 60-second interview</button>
+            <button class="link" id="quickTech">or a software engineering question</button>
+          </div>
+          <p class="hero-note" style="margin-top:10px">One pharmacy technician question, spoken. Allow your microphone when the browser asks.</p>
         </div>
+
+        <section class="panel why" aria-labelledby="whyTitle">
+          <h2 id="whyTitle">Why Clutch exists</h2>
+          <div class="stats">
+            <div class="stat-big"><b>50% vs 66%</b><p>First-generation students do internships at lower rates than their peers.</p><a href="https://www.higheredtoday.org/2025/03/03/the-changing-landscape-of-internships-in-higher-education/" target="_blank" rel="noopener">Handshake data, via ACE Higher Ed Today</a></div>
+            <div class="stat-big"><b>25%</b><p>of reported medication errors involve look-alike, sound-alike drug names. Healthcare interviews test for this.</p><a href="https://patientsafety.pa.gov/ADVISORIES/Pages/200412_07.aspx" target="_blank" rel="noopener">Pennsylvania Patient Safety Advisory</a></div>
+          </div>
+          <p class="founder">Built by Kobi Dao, a Georgia State CS student and registered pharmacy technician. Most interview tools ignore healthcare, so Clutch's pharmacy questions are written by hand around the areas of the PTCB certification exam, and a rule-based check flags privacy slips and answers outside a technician's scope.</p>
+        </section>
 
         <div class="panel steps-form">
           <div class="step">
@@ -332,7 +387,7 @@
             <span class="step-n">4</span>
             <div>
               <h3>Your name</h3>
-              <p class="hint">Shown on the leaderboard and your report card.</p>
+              <p class="hint" id="nameHint">Shown on the leaderboard and your report card.</p>
             </div>
             <div class="step-body"><input type="text" id="name" placeholder="e.g. Kobi D." maxlength="24" aria-label="Your name" /></div>
           </div>
@@ -345,6 +400,11 @@
       </div>
 
       <aside class="stack">
+        <div class="panel pad side hide" id="progressBox">
+          <h2>Your progress</h2>
+          <p class="sub" id="progressSub">Your last interviews on this device.</p>
+          <ol class="board prog" id="progressList"></ol>
+        </div>
         <div class="panel pad side" id="leaderboard">
           <h2>Leaderboard</h2>
           <p class="sub">Top scores from today's sessions.</p>
@@ -402,7 +462,7 @@
       </aside>
 
       <div class="panel pad" style="padding:28px">
-        <div class="qmeta"><span id="qnum"></span><span class="tag" id="qtag"></span><button class="link small" id="replayBtn" style="margin-left:auto" title="Stops recording, resets the timer and replays the question">Restart question</button></div>
+        <div class="qmeta"><span id="qnum"></span><span class="tag" id="qtag"></span><span class="domain" id="qdomain"></span><button class="link small" id="replayBtn" style="margin-left:auto" title="Stops recording, resets the timer and replays the question">Restart question</button></div>
         <p class="question" id="qtext"></p>
 
         <div id="answerArea">
@@ -413,6 +473,7 @@
             </button>
             <div class="timer num" id="timer">2:00</div>
             <span class="muted small" id="recHint">Press to answer out loud</span>
+            <span class="countdown hide" id="autoNote"></span>
           </div>
           <label class="field-label" for="answer" id="answerLabel">Your answer</label>
           <textarea id="answer" class="caption" rows="5" placeholder="Your words appear here as you speak. You can also type, or fix anything before submitting."></textarea>
@@ -429,9 +490,11 @@
                 <circle id="ring" cx="56" cy="56" r="48" stroke="#1d4ed8" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302" style="transition:stroke-dashoffset 1s ease"/></svg>
               <div class="val"><div><b class="num" id="scoreNum">0</b><small>out of 100</small></div></div>
             </div>
+            <div id="deltaWrap" class="hide"><span class="delta" id="delta"></span></div>
             <div class="crit" id="bars"></div>
           </div>
           <p class="verdict" id="verdict"></p>
+          <div class="safety hide" id="safetyBox"><h4>Patient safety check <span>Rule-based, not AI</span></h4><div id="safetyItems"></div><p class="capnote hide" id="capNote"></p></div>
           <div class="insights">
             <div class="ins" id="deliveryBox"><h4>Delivery <span id="deliveryMode"></span></h4><div id="deliveryStats"></div></div>
             <div class="ins" id="kwBox"><h4>Job keywords <span id="kwCount"></span></h4><div id="kwBody"></div></div>
@@ -447,7 +510,7 @@
             <p id="fuText"></p>
             <button class="btn" id="fuBtn">Answer the follow-up</button>
           </div>
-          <div class="next"><button class="ghost" id="nextBtn">Next question</button></div>
+          <div class="next"><button class="ghost" id="retryBtn">Try this question again</button><button class="ghost" id="nextBtn">Next question</button></div>
         </div>
       </div>
     </div>
@@ -476,6 +539,10 @@
             <a class="ghost" id="openShare" target="_blank" rel="noopener">Open report card</a>
             <button class="ghost" id="againBtn">Practice again</button>
           </div>
+        </div>
+        <div class="panel pad hide" id="improveBox">
+          <h2 class="section-title">Proof you improved</h2>
+          <div class="improve" id="improveBody"></div>
         </div>
         <div class="panel pad">
           <h2 class="section-title">Delivery and keywords</h2>
@@ -530,7 +597,8 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const S = { plan:null, queue:[], idx:0, results:[], muted:false, recording:false, myName:"", track:"tech", report:null };
+const S = { plan:null, queue:[], idx:0, results:[], muted:false, recording:false, myName:"", track:"tech", report:null, user:null, quick:false };
+const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch{ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} } };
 
 const PRESETS = {
   swe: { label:"Software engineering intern", track:"tech", job:`Software Engineering Intern, Developer Platform (Summer 2027)
@@ -746,7 +814,7 @@ $("goBtn").onclick = async ()=>{
   S.myName = $("name").value.trim() || "Anonymous";
   $("goBtn").disabled=true; $("planStatus").innerHTML='<span class="spinner"></span>Reading the posting and writing your questions';
   try{
-    S.plan = await api("/api/plan", { job, resume:$("resume").value, track:S.track });
+    S.plan = await api("/api/plan", { job, resume:$("resume").value, track:S.track, preset:S.preset||"" }); S.quick=false;
     S.queue = S.plan.questions.map(q=>({ ...q })); S.idx=0; S.results=[]; S.report=null;
     renderBrief(); show("s-brief");
   }catch(e){ toast("Couldn't build the interview. "+e.message); }
@@ -772,10 +840,10 @@ function renderBrief(){
 
 // ---------- interview ----------
 function renderProgress(){
-  const mains = S.queue.filter(q=>!q.followup);
-  const cur = S.queue[S.idx]; const curMain = cur.followup ? S.queue.slice(0,S.idx).filter(q=>!q.followup).length-1 : mains.indexOf(cur);
+  const mains = S.queue.filter(q=>!q.followup && !q.retry);
+  const cur = S.queue[S.idx]; const curMain = (cur.followup || cur.retry) ? S.queue.slice(0,S.idx+1).filter(q=>!q.followup && !q.retry).length-1 : mains.indexOf(cur);
   $("roomSteps").innerHTML = mains.map((q,i)=>{
-    const res = S.results.find(r=>r.q===q.q);
+    const all = S.results.filter(r=>r.q===q.q); const res = all.length ? all.reduce((a,b)=>b.score>=a.score?b:a) : null;
     return `<li class="${i===curMain?"now":""}"><span>Question ${i+1}, ${esc(q.type)}</span><b class="num" style="color:${res?scoreColor(res.score):"inherit"}">${res?res.score:(i===curMain?"Now":"")}</b></li>`;
   }).join("");
 }
@@ -789,9 +857,10 @@ $("replayBtn").onclick = ()=>{
 };
 async function askQuestion(first){
   const q=S.queue[S.idx];
-  const mainNum = S.queue.slice(0,S.idx+1).filter(x=>!x.followup).length;
-  $("qnum").textContent = q.followup ? `Question ${mainNum}, follow-up` : `Question ${mainNum} of ${S.plan.questions.length}`;
+  const mainNum = S.queue.slice(0,S.idx+1).filter(x=>!x.followup && !x.retry).length;
+  $("qnum").textContent = q.followup ? `Question ${mainNum}, follow-up` : q.retry ? `Question ${mainNum}, try ${q.attempt}` : `Question ${mainNum} of ${S.plan.questions.length}`;
   $("qtag").textContent = q.followup ? "Follow-up" : q.type;
+  $("qdomain").textContent = q.domain ? `PTCE area: ${q.domain}` : "";
   $("qtext").textContent = q.q;
   $("answer").value=""; $("sttNote").textContent=""; $("timer").textContent="2:00"; S.speakMs=0; S.left=120; $("recHint").textContent="Press to answer out loud";
   const typed = q.mode==="type";
@@ -800,13 +869,17 @@ async function askQuestion(first){
   $("answer").placeholder = typed ? "Type your answer here. Aim for a full STAR answer: situation, task, action, result." : "Your words appear here as you speak. You can also fix anything before submitting.";
   $("answerArea").classList.remove("hide"); $("resultArea").classList.add("hide");
   $("submitBtn").disabled=false; renderProgress();
-  await say((first ? S.plan.opener+" " : "") + q.q);
+  await say(q.retry ? "Let's try that again. " + q.q : (first && S.plan.opener ? S.plan.opener+" " : "") + q.q);
   if (typed) $("answer").focus();
+  else if (S.quick && !S.recording && !$("s-room").classList.contains("hide") && S.queue[S.idx]===q){
+    $("autoNote").textContent="Recording. Answer out loud, up to 60 seconds."; $("autoNote").classList.remove("hide");
+    await startRec(60);
+  }
 }
 
 // recording: MediaRecorder -> Whisper on Workers AI, plus live browser captions
 let rec=null, chunks=[], stream=null, recog=null, liveFinal="", timerId=null, raf=null, actx=null;
-async function startRec(){
+async function startRec(limit){
   if (S.recording || S.recStarting || S.transcribing) return;   // ignore double clicks / Space + click
   S.recStarting=true; stopTalking();
   try{ stream = await navigator.mediaDevices.getUserMedia({ audio:true }); }
@@ -833,7 +906,7 @@ async function startRec(){
   const loop = ()=>{ an.getByteTimeDomainData(data); let m=0; for (const v of data) m=Math.max(m,Math.abs(v-128)); document.documentElement.style.setProperty("--lvl",(Math.min(1,m/60)).toFixed(2)); raf=requestAnimationFrame(loop); };
   loop();
 
-  clearInterval(timerId); S.left = S.left>0 ? S.left : 120; let left=S.left; timerId=setInterval(()=>{ S.left=left-1; left--; $("timer").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`; if (left<=0) stopRec(); },1000);
+  clearInterval(timerId); if (typeof limit==="number") S.left=limit; S.left = S.left>0 ? S.left : 120; let left=S.left; $("timer").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`; timerId=setInterval(()=>{ S.left=left-1; left--; $("timer").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`; if (left<=0) stopRec(); },1000);
 }
 async function stopRec(){
   if (!S.recording) return;
@@ -842,7 +915,7 @@ async function stopRec(){
   $("recBtn").classList.remove("on"); $("recBtn").setAttribute("aria-label","Record your answer"); $("recHint").textContent="Press to keep talking";
   try{ recog?.stop(); }catch{}
   await new Promise(res=>{ rec.onstop=res; rec.stop(); });
-  stream.getTracks().forEach(t=>t.stop()); try{ actx?.close(); }catch{}
+  stream.getTracks().forEach(t=>t.stop()); try{ if (actx && actx.state!=="closed") actx.close().catch(()=>{}); actx=null; }catch{}
   const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
   const browserText = $("answer").value.trim();
   $("sttNote").innerHTML='<span class="spinner"></span>Transcribing with Whisper'; setStatus("Transcribing","think");
@@ -862,11 +935,11 @@ function cancelRec(){
   clearInterval(timerId); cancelAnimationFrame(raf); document.documentElement.style.setProperty("--lvl",0);
   try{ recog && (recog.onend=null, recog.stop()); }catch{}
   try{ rec && rec.state!=="inactive" && (rec.onstop=null, rec.stop()); }catch{}
-  try{ stream?.getTracks().forEach(t=>t.stop()); }catch{} try{ actx?.close(); }catch{}
+  try{ stream?.getTracks().forEach(t=>t.stop()); }catch{} try{ if (actx && actx.state!=="closed") actx.close().catch(()=>{}); actx=null; }catch{}
   S.recording=false; S.recStarting=false; S.transcribing=false;
   $("recBtn").classList.remove("on"); $("recBtn").setAttribute("aria-label","Record your answer");
 }
-$("recBtn").onclick = ()=> S.recording ? stopRec() : startRec();
+$("recBtn").onclick = ()=> { $("autoNote").classList.add("hide"); S.recording ? stopRec() : startRec(); };
 document.addEventListener("keydown",(e)=>{
   if (e.code!=="Space" || $("s-room").classList.contains("hide") || $("answerArea").classList.contains("hide")) return;
   if (["TEXTAREA","INPUT","BUTTON","SUMMARY"].includes(document.activeElement.tagName)) return;
@@ -965,13 +1038,37 @@ function renderResult(g, a){
   $("strengths").innerHTML = g.strengths.map(s=>`<li>${esc(s)}</li>`).join("");
   $("fixes").innerHTML = g.fixes.map(s=>`<li>${esc(s)}</li>`).join("");
   renderInsights(a);
+  $("autoNote").classList.add("hide");
+  if (g.delta!=null){
+    const d=g.delta, el=$("delta");
+    el.className = "delta " + (d>0?"up":d<0?"down":"same");
+    el.textContent = d>0 ? `+${d} vs your last try (${g.prev_score})` : d<0 ? `${d} vs your last try (${g.prev_score})` : `Same as your last try (${g.prev_score})`;
+    $("deltaWrap").classList.remove("hide");
+  } else $("deltaWrap").classList.add("hide");
+  const ev=g.evidence||{};
+  ["clarity","structure","depth","relevance"].forEach((k,i)=>{ const row=$("bars").children[i]; if (row && ev[k]) row.insertAdjacentHTML("afterend", `<div class="ev">From your answer: “${esc(ev[k])}”</div>`); });
+  if (g.safety){
+    const icon={ok:flag("ok","OK"),warn:flag("warn","Check"),bad:flag("bad","Flag")};
+    $("safetyItems").innerHTML = g.safety.items.map(x=>`<div class="it">${icon[x.level]}<b>${esc(x.label)}</b><small>${esc(x.why)}</small></div>`).join("");
+    $("capNote").textContent = g.capped||""; $("capNote").classList.toggle("hide", !g.capped);
+    $("safetyBox").classList.remove("hide");
+  } else $("safetyBox").classList.add("hide");
   $("better").textContent = g.better_answer; $("betterBox").classList.toggle("hide", !g.better_answer); $("betterBox").open=false;
   const last = S.idx >= S.queue.length-1;
   $("nextBtn").textContent = last ? "See my report" : (g.follow_up ? "Skip to the next question" : "Next question");
+  $("nextBtn").className = "ghost";
+  $("retryBtn").classList.toggle("hide", (S.queue[S.idx].attempt||1) >= 3 || !!S.queue[S.idx].followup);
   $("nextBtn").className = g.follow_up ? "ghost" : "btn";
   $("fuBox").classList.toggle("hide", !g.follow_up); $("fuText").textContent = g.follow_up || "";
   S.pendingFollowUp = g.follow_up || "";
+  if (S.quick){ $("fuBox").classList.add("hide"); S.pendingFollowUp=""; $("nextBtn").textContent = "Build a full interview"; $("nextBtn").className = "btn"; }
 }
+$("retryBtn").onclick = async ()=>{
+  stopTalking();
+  const cur = S.queue[S.idx];
+  S.queue.splice(S.idx+1, 0, { ...cur, retry:true, followup:false, attempt:(cur.attempt||1)+1 });
+  S.idx++; await askQuestion(false);
+};
 $("fuBtn").onclick = async ()=>{
   stopTalking();
   S.queue.splice(S.idx+1, 0, { type:"follow-up", followup:true, mode:S.queue[S.idx].mode, q:S.pendingFollowUp, prev:S.lastAnswer,
@@ -981,23 +1078,30 @@ $("fuBtn").onclick = async ()=>{
 $("betterBox").addEventListener("toggle", ()=>{ if ($("betterBox").open) { stopTalking(); say($("better").textContent); } });
 $("nextBtn").onclick = async ()=>{
   stopTalking();
+  if (S.quick){ const t=S.plan.track; S.quick=false; goHome(false); setTrack(t==="tech"?"tech":"healthcare"); setTimeout(()=>$("presets").scrollIntoView({behavior:"smooth",block:"center"}),80); return; }
   if (S.idx < S.queue.length-1){ S.idx++; await askQuestion(false); }
   else finish();
 };
 
 // ---------- report ----------
 async function finish(){
-  show("s-report"); $("headline").innerHTML='<span class="spinner"></span>Writing your report'; $("plan").innerHTML=""; $("perQ").innerHTML=""; $("repStats").innerHTML=""; $("shareBox").classList.add("hide");
+  show("s-report"); $("headline").innerHTML='<span class="spinner"></span>Writing your report'; $("plan").innerHTML=""; $("perQ").innerHTML=""; $("repStats").innerHTML=""; $("improveBox").classList.add("hide"); $("shareBox").classList.add("hide");
   $("tier").textContent=""; $("signal").textContent=""; $("openShare").classList.add("hide"); $("copyBtn").classList.add("hide");
   try{
     const r = await api("/api/report", { name:S.myName, session_id:S.plan.session_id });
     S.report=r;
-    animateRing($("ring2"), $("overallNum"), r.overall); renderReportStats();
+    animateRing($("ring2"), $("overallNum"), r.overall);
+    if (r.improvement && r.improvement.best > r.improvement.first){
+      $("improveBody").innerHTML = `<div><b class="num" style="color:var(--muted)">${r.improvement.first}</b><span>First tries</span></div><div><b class="num" style="color:var(--good)">${r.improvement.best}</b><span>After retrying</span></div><div><b class="num" style="color:var(--good)">${r.improvement.best-r.improvement.first>=0?"+":""}${r.improvement.best-r.improvement.first}</b><span>Points gained on ${r.improvement.questions} question${r.improvement.questions>1?"s":""}</span></div>`;
+      $("improveBox").classList.remove("hide");
+    } else $("improveBox").classList.add("hide");
+    if (!S.user){ const hist = store.get("clutch_history", []); hist.unshift({ at:Date.now(), role:S.plan.role, overall:r.overall, first:r.first_avg, id:r.id }); store.set("clutch_history", hist.slice(0,20)); }
+    loadProgress(); renderReportStats();
     $("tier").textContent = r.tier; $("tier").style.cssText=`color:${scoreHex(r.overall)};border-color:${scoreHex(r.overall)}`;
     $("signal").textContent = r.hire_signal;
     $("headline").textContent = r.headline;
     $("rRole").textContent = [S.plan.role, S.plan.company!=="Unknown"?S.plan.company:""].filter(Boolean).join(", ");
-    $("perQ").innerHTML = S.results.map(x=>`<tr><td class="t">${esc(x.type)}<div class="muted" style="font-size:12px">${x.mode==="type"?"Typed":"Spoken"}</div></td><td>${esc(x.q)}<div class="muted small" style="margin-top:2px">${esc(x.verdict||"")}</div></td><td class="s num" style="color:${scoreColor(x.score)}">${x.score}</td></tr>`).join("");
+    $("perQ").innerHTML = (r.rounds||[]).map(x=>`<tr><td class="t">${esc(x.type)}<div class="muted" style="font-size:12px">${x.mode==="type"?"Typed":"Spoken"}${x.attempts>1?`, ${x.attempts} tries`:""}</div></td><td>${esc(x.q)}${x.domain?`<div class="domain">PTCE area: ${esc(x.domain)}</div>`:""}<div class="muted small" style="margin-top:2px">${esc(x.verdict||"")}</div></td><td class="s num" style="color:${scoreColor(x.score)}">${x.attempts>1 && x.first<x.score?`<span class="muted" style="font-weight:500">${x.first} to </span>`:""}${x.score}</td></tr>`).join("");
     $("plan").innerHTML = r.gap_plan.map(d=>`<div class="day"><span class="d">${esc(d.day)}</span><div>${esc(d.task)}<small>${esc(d.resource)}</small></div></div>`).join("");
     if (r.share_url){
       $("shareBox").classList.remove("hide"); $("shareUrl").value=r.share_url; $("openShare").href=r.share_url;
@@ -1027,6 +1131,54 @@ function goHome(ask){
 if (location.hash==="#leaderboard") showBoard(false);
 $("homeLogo").onclick = (e)=>{ e.preventDefault(); if (!goHome(true)) return; };
 $("againBtn").onclick = ()=> goHome(false);
+
+// ---------- 60-second demo: one hand-written question, voice first ----------
+async function startQuick(track){
+  if (!S.user) S.myName = ($("name").value.trim() || "Guest");
+  const btn=$("quickBtn"); btn.disabled=true; const label=btn.textContent; btn.innerHTML='<span class="spinner"></span>Getting your question';
+  try{
+    const d = await api("/api/quick", { track });
+    S.plan=d; S.quick=true; S.queue=d.questions.map(q=>({ ...q, mode:"speak", attempt:1 })); S.idx=0; S.results=[]; S.report=null;
+    if ($("whoCo")) $("whoCo").textContent = d.role;
+    if ($("avatar")) $("avatar").textContent = track==="tech" ? "SE" : "RX";
+    show("s-room"); await askQuestion(true);
+  }catch(e){ toast("Couldn't start the demo. "+e.message); }
+  finally{ btn.disabled=false; btn.textContent=label; }
+}
+$("quickBtn").onclick = ()=> startQuick("healthcare");
+$("quickTech").onclick = ()=> startQuick("tech");
+
+// ---------- account: Sign in with LinkedIn ----------
+async function loadMe(){
+  try{
+    const d = await fetch("/api/me").then(r=>r.json());
+    S.user = d.user;
+    $("liBtn").classList.toggle("hide", !d.linkedin || !!d.user);
+    $("acct").classList.toggle("hide", !d.user);
+    if (d.user){
+      $("acctName").textContent = d.user.name; $("acctPic").src = d.user.picture || ""; $("acctPic").classList.toggle("hide", !d.user.picture);
+      $("name").value = d.user.name; $("name").disabled = true; $("nameHint").textContent = "From your LinkedIn profile.";
+      S.myName = d.user.name;
+    }
+  }catch{}
+  loadProgress();
+}
+$("logoutBtn").onclick = async ()=>{ await fetch("/auth/logout",{method:"POST"}); location.href="/"; };
+const qp = new URLSearchParams(location.search);
+if (qp.get("signedin")) { setTimeout(()=>toast(S.user?`Signed in as ${S.user.name}.`:"Signed in."), 700); history.replaceState(null,"",location.pathname); }
+if (qp.get("auth")==="failed") { toast("LinkedIn sign-in didn't finish. Try again, or keep going as a guest."); history.replaceState(null,"",location.pathname); }
+
+// ---------- progress over time ----------
+async function loadProgress(){
+  let items=[];
+  if (S.user){ try{ items = (await fetch("/api/history").then(r=>r.json())).items.map(x=>({ at:x.at, role:x.role, overall:x.overall, first:x.first_avg, id:x.report_id })); }catch{} $("progressSub").textContent="Saved to your LinkedIn sign-in."; }
+  else { items = store.get("clutch_history", []); $("progressSub").textContent="Saved on this device. Sign in to keep it everywhere."; }
+  $("progressBox").classList.toggle("hide", !items.length);
+  if (!items.length) return;
+  const best = Math.max(...items.map(x=>x.overall));
+  $("progressList").innerHTML = items.slice(0,5).map(x=>`<li><span><b>${esc(x.role||"Interview")}</b><small style="display:block">${new Date(x.at).toLocaleDateString("en-US",{month:"short",day:"numeric"})}${x.first!=null && x.first<x.overall?`, up from ${x.first} on first tries`:""}</small></span><b class="num" style="color:${scoreColor(x.overall)}">${x.overall}</b></li>`).join("") + `<li class="empty">Best so far: <b>${best}</b></li>`;
+}
+loadMe();
 </script>
 </body>
 </html>
