@@ -5,3 +5,4 @@ node_modules
 # accidental nested copies of the project
 clutch/
 *.zip
+backups/

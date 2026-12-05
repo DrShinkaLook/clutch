@@ -1,0 +1,21 @@
+# Checks the live site every 15 minutes. If it's down, the run fails and GitHub emails you.
+name: Uptime check
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check https://clutch.clutchkobi.workers.dev
+        run: |
+          for i in 1 2 3; do
+            body=$(curl -fsS --max-time 20 https://clutch.clutchkobi.workers.dev/api/health || true)
+            if echo "$body" | grep -q '"ok":true' && echo "$body" | grep -q '"db":"d1"'; then echo "Up: $body"; exit 0; fi
+            echo "Try $i failed: $body"; sleep 20
+          done
+          echo "::error::Clutch looks down or lost its database."
+          exit 1

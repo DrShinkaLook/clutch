@@ -104,9 +104,25 @@ Workers AI's free plan includes 10,000 neurons a day (resets at midnight UTC). C
 
 Roughly: a full spoken interview costs about 1,000 neurons and a Question of the day about 200. On Workers Paid ($5/month) set `AI_UNLIMITED = "1"` to turn the limits off, and `VOICE = "aura"` for the Deepgram voice.
 
+## Bot protection (Cloudflare Turnstile, free)
+
+Starting an interview, signing up and signing in need a quick human check, so bots can't burn the daily AI budget or create fake accounts. Most people never see anything; a passed check is remembered for 12 hours. Voice and transcription only work inside an interview someone started.
+
+1. Cloudflare dashboard > **Turnstile** > **Add widget**. Name it `Clutch`, add the hostname `clutch.clutchkobi.workers.dev`, choose **Managed**, and create it.
+2. Run `npx wrangler secret put TURNSTILE_SITE_KEY` (paste the Site Key), then `npx wrangler secret put TURNSTILE_SECRET` (paste the Secret Key).
+3. `npx wrangler deploy`. Without these two secrets the site works as before, with no check.
+
+## Backups and uptime
+
+- **Automatic:** D1 Time Travel can roll the database back up to 7 days on the free plan.
+- **Your own copies:** `powershell -ExecutionPolicy Bypass -File scripts\backup.ps1` saves the whole database to `backups/` (never uploaded to GitHub) and keeps the newest 12. To run it every Sunday at 8 PM:
+  `schtasks /create /tn "Clutch backup" /sc weekly /d SUN /st 20:00 /tr "powershell -ExecutionPolicy Bypass -File C:\Users\LAPTOp\Downloads\Clutch\scripts\backup.ps1"`
+- **Restore a copy** (only onto an empty database): `npx wrangler d1 execute clutch-db --remote --file backups\<file>.sql`
+- **Uptime:** `.github/workflows/uptime.yml` checks the site every 15 minutes. If it's down, GitHub emails you. (GitHub pauses scheduled checks after 60 days with no repo activity; any push turns them back on.)
+
 ## Turn on username and password accounts
 
-Accounts work as soon as `SESSION_SECRET` is set (step 3 of sign-in setup below). Passwords are stored only as salted PBKDF2 hashes, so nobody can read them, including you.
+Accounts work as soon as `SESSION_SECRET` is set (step 3 of sign-in setup below). Passwords are stored only as salted PBKDF2 hashes, so nobody can read them, including you. Every account gets a one-time **recovery code** at sign-up, so people can reset their own password without email; using it gives them a new one.
 
 To open the owner-only accounts page:
 

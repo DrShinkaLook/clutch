@@ -30,6 +30,39 @@ const STT = "@cf/openai/whisper";
 const TTS_MELO = ["@cf/myshell-ai/melotts"];
 const TTS_AURA = ["@cf/deepgram/aura-2-en", "@cf/deepgram/aura-1", "@cf/myshell-ai/melotts"];
 
+// ---------- Bot protection: Cloudflare Turnstile (free) ----------
+// On when TURNSTILE_SITE_KEY and TURNSTILE_SECRET are set. A passed check is remembered for 12 hours in a signed cookie,
+// so real people see it at most once or twice a day, and usually never see anything at all.
+const HUMAN_GATED = new Set(["/api/plan", "/api/quick", "/api/daily", "/api/account/signup", "/api/account/login", "/api/account/recover", "/api/class"]);
+const turnstileOn = (env) => !!(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET);
+async function humanCheck(req, env) {
+  if (!turnstileOn(env)) return { ok: true };
+  const c = cookie(req, "clutch_human");
+  if (c && env.SESSION_SECRET) {
+    const [exp, sig] = c.split(".");
+    if (Number(exp) > Date.now() && sig && sameString(sig, await hmac(env, "human:" + exp))) return { ok: true };
+  }
+  const token = (req.headers.get("x-turnstile") || "").slice(0, 2048);
+  if (!token) return { ok: false };
+  let d = {};
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, remoteip: req.headers.get("cf-connecting-ip") || "" }),
+    });
+    d = await r.json();
+  } catch { return { ok: false }; }
+  if (!d.success) return { ok: false };
+  if (!env.SESSION_SECRET) return { ok: true };
+  const exp = Date.now() + 12 * 3600_000;
+  return { ok: true, cookie: `clutch_human=${exp}.${await hmac(env, "human:" + exp)}; Path=/; Max-Age=${12 * 3600}; HttpOnly; Secure; SameSite=Lax` };
+}
+// Voice and transcription cost AI time, so they only work inside an interview someone started (after the human check).
+async function hasSession(req, env) {
+  const sid = req.headers.get("x-clutch-session") || "";
+  return !!(sid && (await store.getSession(env, sid)));
+}
+
 // ---------- Daily AI budget ----------
 // Workers Free includes 10,000 neurons a day (resets at 00:00 UTC). We count what we spend, switch to the
 // small model when it gets close, and show a clear message instead of breaking when it runs out.
@@ -83,29 +116,39 @@ export default {
         const ip = req.headers.get("cf-connecting-ip") || "local";
         if (p !== "/api/leaderboard" && !allow(ip))
           return json({ error: "Too many requests at once. Wait a few seconds and try again." }, 429);
-        if ((p === "/api/account/signup" && !allowN("su:" + ip, 5, 3600_000)) || (p === "/api/account/login" && !allowN("li:" + ip, 30, 600_000)) || (p.startsWith("/api/admin/") && !allowN("ad:" + ip, 30, 600_000)))
+        if ((p === "/api/account/signup" && !allowN("su:" + ip, 5, 3600_000)) || (p === "/api/account/login" && !allowN("li:" + ip, 30, 600_000)) || (p === "/api/account/recover" && !allowN("rc:" + ip, 10, 600_000)) || (p.startsWith("/api/admin/") && !allowN("ad:" + ip, 30, 600_000)))
           return json({ error: "Too many attempts from this network. Try again later." }, 429);
       }
+      // Bot protection: anything that starts AI work or touches an account needs a recent human check.
+      let humanCookie = "";
+      if (req.method === "POST" && HUMAN_GATED.has(p)) {
+        const g = await humanCheck(req, env);
+        if (!g.ok) return json({ error: "Confirm you're human, then try again.", turnstile: true }, 403);
+        humanCookie = g.cookie || "";
+      }
+      const withHuman = (res) => { if (!humanCookie) return res; const r = new Response(res.body, res); r.headers.append("set-cookie", humanCookie); return r; };
       if (p === "/api/health")
         return json({ ok: true, ai: !!env.AI, db: env.DB ? "d1" : env.LB ? "kv" : "memory", gateway: env.AI_GATEWAY_ID || null });
-      if (p === "/api/plan" && req.method === "POST") return await plan(req, env);
-      if (p === "/api/quick" && req.method === "POST") return await quick(req, env);
+      if (p === "/api/plan" && req.method === "POST") return withHuman(await plan(req, env));
+      if (p === "/api/quick" && req.method === "POST") return withHuman(await quick(req, env));
       if (p === "/api/me") return await me(req, env);
-      if (p === "/api/daily" && req.method === "POST") return await daily(req, env);
+      if (p === "/api/daily" && req.method === "POST") return withHuman(await daily(req, env));
       if (p === "/api/progress") return await progress(req, env);
       if (p === "/api/stats") return await stats(env);
       if (p === "/api/ask" && req.method === "POST") return await ask(req, env);
       if (p === "/api/import-job" && req.method === "POST") return await importJob(req);
-      if (p === "/api/account/signup" && req.method === "POST") return await signup(req, env);
-      if (p === "/api/account/login" && req.method === "POST") return await login(req, env);
+      if (p === "/api/account/signup" && req.method === "POST") return withHuman(await signup(req, env));
+      if (p === "/api/account/login" && req.method === "POST") return withHuman(await login(req, env));
       if (p === "/api/account/password" && req.method === "POST") return await changePassword(req, env);
+      if (p === "/api/account/new-recovery" && req.method === "POST") return await newRecovery(req, env);
+      if (p === "/api/account/recover" && req.method === "POST") return withHuman(await recoverAccount(req, env));
       if (p === "/api/admin/accounts") return await adminAccounts(req, env);
       if (p === "/api/admin/reset" && req.method === "POST") return await adminReset(req, env);
       if (p === "/api/admin/board") return await adminBoard(req, env);
       if (p === "/api/admin/board/remove" && req.method === "POST") return await adminBoardRemove(req, env);
       if (p === "/api/delete-me" && req.method === "POST") return await deleteMe(req, env);
       if (p === "/api/budget") return json({ used: Math.round(await usageNow(env)), limit: limitsOn(env) ? DAILY_NEURONS : null });
-      if (p === "/api/class" && req.method === "POST") return await classCreate(req, env, url);
+      if (p === "/api/class" && req.method === "POST") return withHuman(await classCreate(req, env, url));
       const cm = p.match(/^\/api\/class\/([A-Z0-9]{6})(\/results)?$/i);
       if (cm) return cm[2] ? await classResults(env, cm[1].toUpperCase(), url.searchParams.get("key") || "") : await classGet(env, cm[1].toUpperCase());
       if (p === "/api/history") return await history(req, env);
@@ -153,12 +196,13 @@ function withSecurityHeaders(res) {
   if ((r.headers.get("content-type") || "").includes("text/html"))
     r.headers.set("content-security-policy", [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
+      "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+      "frame-src https://challenges.cloudflare.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
       "media-src 'self' blob:",
-      "connect-src 'self'",
+      "connect-src 'self' https://challenges.cloudflare.com",
       "worker-src 'self'",
       "manifest-src 'self'",
       "object-src 'none'",
@@ -283,6 +327,8 @@ async function d1(env) {
       env.DB.prepare(`CREATE TABLE IF NOT EXISTS outcomes (report_id TEXT PRIMARY KEY, track TEXT, first_avg INTEGER, overall INTEGER, retried INTEGER, at INTEGER)`),
     ]);
     try { await env.DB.prepare("ALTER TABLE accounts ADD COLUMN pw_changed INTEGER DEFAULT 0").run(); } catch {} // already there
+    try { await env.DB.prepare("ALTER TABLE accounts ADD COLUMN recovery_hash TEXT").run(); } catch {}
+    try { await env.DB.prepare("ALTER TABLE accounts ADD COLUMN recovery_salt TEXT").run(); } catch {}
     schemaReady = true;
   }
   return env.DB;
@@ -569,6 +615,7 @@ async function transcribe(req, env) {
   const buf = new Uint8Array(await req.arrayBuffer());
   if (buf.length < 2000) return json({ text: "", _meta: meta });
   if (buf.length > 9_000_000) return json({ error: "Recording too long" }, 413);
+  if (!(await hasSession(req, env))) return json({ error: "Start an interview first." }, 401);
   await ensureBudget(env, 60);
   const out = await runAI(env, STT, { audio: Array.from(buf) }, meta);
   await usageAdd(env, (buf.length / 4000 / 60) * 41.14); // about 4 KB per second of speech
@@ -726,6 +773,7 @@ async function toBytes(out) {
 
 async function speak(req, env) {
   const meta = [];
+  if (!(await hasSession(req, env))) return json({ error: "Start an interview first." }, 401);
   const { text = "", lang = "en", cache = false } = await req.json();
   const t = clip(text, 700).trim();
   const lg = lang === "es" ? "es" : "en";
@@ -1303,6 +1351,7 @@ async function me(req, env) {
     user: u ? { name: u.name, picture: u.pic || "", via: u.via || "" } : null,
     providers: Object.fromEntries(Object.keys(PROVIDERS).map((n) => [n, providerOn(env, n)])),
     accounts: accountsOn(env),
+    turnstile: turnstileOn(env) ? env.TURNSTILE_SITE_KEY : "",
     contact: clip(env.SUPPORT_CONTACT || "", 120),
     linkedin: providerOn(env, "linkedin"),
   });
@@ -1375,6 +1424,42 @@ function sameString(a, b) {
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
+// A recovery code is like a spare key: shown once, stored only as a hash, replaced every time it's used.
+function newRecoveryCode() {
+  const c = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => CODE_CHARS[x % CODE_CHARS.length]).join("");
+  return `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}`;
+}
+const normCode = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+async function setRecovery(db, id) {
+  const code = newRecoveryCode();
+  const { hash, salt } = await hashPassword(normCode(code));
+  await db.prepare("UPDATE accounts SET recovery_hash = ?, recovery_salt = ? WHERE id = ?").bind(hash, salt, id).run();
+  return code;
+}
+async function recoverAccount(req, env) {
+  if (!accountsOn(env)) return json({ error: "Accounts aren't turned on yet." }, 400);
+  const b = await req.json().catch(() => ({}));
+  const username = String(b.username || "").trim().slice(0, 254);
+  const code = normCode(b.code).slice(0, 40);
+  const next = String(b.password || "");
+  const bad = pwProblem(next); if (bad) return json({ error: bad }, 400);
+  const db = await d1(env);
+  const a = await db.prepare("SELECT * FROM accounts WHERE username = ? OR (email != '' AND email = ? COLLATE NOCASE)").bind(username, username).first();
+  const wrong = json({ error: "That username and recovery code don't match." }, 401);
+  if (!a || !a.recovery_hash) { await hashPassword(code || "x"); return wrong; }
+  if ((a.locked_until || 0) > Date.now()) return json({ error: "Too many wrong tries. Wait 15 minutes, then try again." }, 429);
+  const { hash } = await hashPassword(code, a.recovery_salt);
+  if (!sameString(hash, a.recovery_hash)) {
+    const failed = (a.failed || 0) + 1;
+    await db.prepare("UPDATE accounts SET failed = ?, locked_until = ? WHERE id = ?").bind(failed >= 8 ? 0 : failed, failed >= 8 ? Date.now() + 15 * 60_000 : 0, a.id).run();
+    return wrong;
+  }
+  const n = await hashPassword(next);
+  const now = Date.now();
+  await db.prepare("UPDATE accounts SET pw_hash = ?, salt = ?, failed = 0, locked_until = 0, must_change = 0, pw_changed = ?, last_login = ? WHERE id = ?").bind(n.hash, n.salt, now - 1, now, a.id).run();
+  const fresh = await setRecovery(db, a.id); // the old code is used up
+  return new Response(JSON.stringify({ ok: true, name: a.username, recovery_code: fresh }), { headers: { "content-type": "application/json", "set-cookie": await sessionCookie(env, { uid: "u_" + a.id, name: a.username, pic: "", via: "password" }) } });
+}
 const pwProblem = (pw) => (pw.length < 8 ? "Use at least 8 characters for your password." : pw.length > 128 ? "That password is too long." : "");
 async function signup(req, env) {
   if (!accountsOn(env)) return json({ error: "Accounts aren't turned on yet." }, 400);
@@ -1394,7 +1479,8 @@ async function signup(req, env) {
   const id = newId(16);
   await db.prepare("INSERT INTO accounts (id, username, email, pw_hash, salt, created_at, last_login) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(id, username, email, hash, salt, Date.now(), Date.now()).run();
   await db.prepare("INSERT OR REPLACE INTO users (id, name, picture, created_at, last_seen) VALUES (?, ?, '', ?, ?)").bind("u_" + id, username, Date.now(), Date.now()).run();
-  return new Response(JSON.stringify({ ok: true, name: username }), { headers: { "content-type": "application/json", "set-cookie": await sessionCookie(env, { uid: "u_" + id, name: username, pic: "", via: "password" }) } });
+  const recovery = await setRecovery(db, id);
+  return new Response(JSON.stringify({ ok: true, name: username, recovery_code: recovery }), { headers: { "content-type": "application/json", "set-cookie": await sessionCookie(env, { uid: "u_" + id, name: username, pic: "", via: "password" }) } });
 }
 async function login(req, env) {
   if (!accountsOn(env)) return json({ error: "Accounts aren't turned on yet." }, 400);
@@ -1430,6 +1516,17 @@ async function changePassword(req, env) {
   await db.prepare("UPDATE accounts SET pw_hash = ?, salt = ?, must_change = 0, pw_changed = ? WHERE id = ?").bind(n.hash, n.salt, now - 1, a.id).run();
   // Other devices are signed out; this one gets a fresh session.
   return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json", "set-cookie": await sessionCookie(env, { uid: u.uid, name: u.name, pic: "", via: "password" }) } });
+}
+async function newRecovery(req, env) {
+  const u = await getUser(req, env);
+  if (!u || !String(u.uid).startsWith("u_") || !env.DB) return json({ error: "Sign in with your username first." }, 401);
+  const b = await req.json().catch(() => ({}));
+  const db = await d1(env);
+  const a = await db.prepare("SELECT * FROM accounts WHERE id = ?").bind(u.uid.slice(2)).first();
+  if (!a) return json({ error: "Account not found." }, 404);
+  const { hash } = await hashPassword(String(b.password || ""), a.salt);
+  if (!sameString(hash, a.pw_hash)) return json({ error: "Your password isn't right." }, 401);
+  return json({ ok: true, recovery_code: await setRecovery(db, a.id) });
 }
 // Owner-only. The ADMIN_KEY secret is checked on every request; nothing here ever returns a password or a hash.
 async function isAdmin(req, env) {
