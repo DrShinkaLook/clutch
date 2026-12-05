@@ -9,6 +9,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&text=Clutch&display=swap" rel="stylesheet" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#131b2e" />
+<link rel="apple-touch-icon" href="/icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131b2e'/%3E%3Cpath d='M20.6 11.2A6.6 6.6 0 1 0 20.6 20.8' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round'/%3E%3Crect x='21.6' y='22.6' width='6' height='2.4' rx='1' fill='%237fa3ff'/%3E%3C/svg%3E" />
 <style>
   :root{
@@ -249,6 +253,12 @@
   .stat-big a{font-size:12px;color:var(--muted)}
   .founder{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink2)}
   /* account */
+  .signin{position:relative}
+  .signin-menu{position:absolute;right:0;top:calc(100% + 8px);width:270px;background:var(--paper);border:1px solid var(--rule2);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(15,23,42,.12);z-index:30}
+  .signin-menu p{font-size:13px;color:var(--muted);margin:0 2px 10px}
+  .signin-menu .prov{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--rule2);border-radius:8px;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;margin-top:6px}
+  .signin-menu .prov:hover{border-color:var(--ink2)}
+  .signin-menu .prov.hide{display:none}
   .li-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #0a66c2;background:#0a66c2;color:#fff;border-radius:8px;padding:7px 12px;font-size:14px;font-weight:600;text-decoration:none}
   .li-btn:hover{background:#004182;border-color:#004182}
   .li-btn svg{flex:none}
@@ -275,6 +285,116 @@
   .improve{display:flex;gap:26px;flex-wrap:wrap;margin-top:6px}
   .improve b{display:block;font-size:26px}
   .improve span{font-size:13px;color:var(--muted)}
+  /* select */
+  select{width:100%;background:var(--paper);border:1px solid var(--rule2);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px}
+  input[type=text]#joinCode{text-transform:uppercase;letter-spacing:.08em}
+  /* real results strip */
+  .proof{margin-top:18px;padding:12px 14px;border-left:3px solid var(--good);background:var(--good-weak);border-radius:0 8px 8px 0;font-size:14px;color:var(--ink)}
+  /* daily question + streak */
+  .daily-row{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .streak{margin-top:10px;font-size:14px;color:var(--ink2)}
+  .streak b{color:var(--ink)}
+  .install{margin-top:10px;font-size:13px;color:var(--muted)}
+  /* progress: stats, radar, badges */
+  .pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
+  .pstats div{background:var(--canvas);border-radius:8px;padding:10px;text-align:center}
+  .pstats b{display:block;font-size:20px;line-height:1.1}
+  .pstats span{font-size:12px;color:var(--muted)}
+  .radar{display:block;margin:6px auto 0}
+  .radar text{font-size:11px;fill:var(--ink2);font-family:inherit}
+  .weak{font-size:14px;color:var(--ink2);margin:6px 0 10px}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .badge{font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;border:1px solid var(--rule2);color:var(--muted);background:var(--paper)}
+  .badge.got{border-color:var(--good);color:var(--good);background:var(--good-weak)}
+  h3.mini{font-size:13px;color:var(--muted);font-weight:600;margin-top:6px}
+  /* class mode */
+  .classbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 4px;padding:14px 18px;background:var(--blue-weak);border-bottom:1px solid var(--rule)}
+  .classbar p{font-size:14px;color:var(--ink)}
+  .joinrow{display:flex;gap:8px;margin-top:12px}
+  .joinrow input{flex:1}
+  .myclasses{margin-top:12px;font-size:14px}
+  .myclasses a{display:block;padding:6px 0;border-top:1px solid var(--rule);color:var(--blue)}
+  .bigcode{font-size:44px;font-weight:700;letter-spacing:.12em;margin:10px 0 4px}
+  .linkrow{display:flex;gap:8px;margin-top:8px}
+  .linkrow input{flex:1;font-size:14px}
+  .warnnote{margin-top:8px;font-size:13px;color:var(--bad)}
+  .dash-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+  @media(max-width:700px){.dash-sum{grid-template-columns:repeat(2,1fr)}}
+  .dash-sum div{background:var(--canvas);border-radius:8px;padding:12px}
+  .dash-sum b{display:block;font-size:24px}
+  .dash-sum span{font-size:13px;color:var(--muted)}
+  table.dash{width:100%;border-collapse:collapse;font-size:14px}
+  table.dash th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:8px;border-bottom:1px solid var(--rule2)}
+  table.dash td{padding:10px 8px;border-bottom:1px solid var(--rule)}
+  .gain-up{color:var(--good);font-weight:700}
+  /* brief extras */
+  .chips-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .infochip{font-size:13px;border-radius:999px;padding:4px 12px;background:var(--canvas);color:var(--ink2)}
+  .resume-box{margin-top:24px;border:1px solid var(--rule);border-radius:10px;padding:18px 20px}
+  .resume-box h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .resume-box h3 span{font-size:13px;font-weight:500;color:var(--muted)}
+  .rw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:14px}
+  @media(max-width:700px){.rw{grid-template-columns:1fr}}
+  .rw div{background:var(--canvas);border-radius:8px;padding:10px 12px}
+  .rw small{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  /* report: rejection line */
+  .reject{border-left:3px solid var(--bad)}
+  .reject p{font-size:16px;color:var(--ink)}
+  /* system log only in demo mode */
+  .hood{display:none}
+  body.debug .hood{display:block}
+  @media(max-width:700px){body.debug .hood{display:none}}
+  /* resume banner + limit banner */
+  .notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding:12px 16px;border:1px solid var(--rule2);border-radius:8px;background:var(--paper);font-size:14px}
+  .notice .acts{display:flex;gap:8px}
+  /* did we hear you right */
+  .heard{margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--blue-weak);font-size:14px;color:var(--ink)}
+  /* self rating */
+  .selfrate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--ink2)}
+  .selfrate button{border:1px solid var(--rule2);background:var(--paper);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--ink2)}
+  .selfrate button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .calib{font-size:14px;color:var(--ink2);margin-top:6px}
+  /* why did I get this */
+  .why-ask{margin-top:16px;border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
+  .why-ask h4{font-size:14px;margin-bottom:8px}
+  .why-row{display:flex;gap:8px}
+  .why-row input{flex:1}
+  .why-ask .q{font-size:13px;color:var(--muted);margin-top:10px}
+  .why-ask .a{font-size:15px;margin-top:2px}
+  /* scores hidden */
+  body.noscores .scorebits{display:none !important}
+  /* stories */
+  .stories summary{cursor:pointer;font-size:14px;font-weight:600;margin-top:10px}
+  .story{border-top:1px solid var(--rule);padding:8px 0;font-size:14px}
+  .story small{display:block;color:var(--muted);font-size:12px}
+  .story button{border:0;background:none;color:var(--muted);font-size:12px;text-decoration:underline;padding:0}
+  /* info page */
+  .info h2{font-size:20px;margin-top:28px}
+  .info p,.info li{font-size:15px;color:var(--ink2);margin-top:8px;max-width:72ch}
+  .info ul{padding-left:18px}
+  .steps-next .step-row{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--rule)}
+  .steps-next .step-row:first-child{border-top:0}
+  .steps-next .n{font-weight:700;color:var(--muted)}
+  .steps-next small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+  .res a{display:block;padding:6px 0;font-size:14px}
+  #s-class .hint{font-size:13px;color:var(--muted)}
+  /* username + password accounts */
+  input[type=password],input[type=email]{width:100%;background:var(--paper);border:1px solid var(--rule2);color:var(--ink);border-radius:8px;padding:11px 13px;font:inherit;font-size:15px}
+  input[type=password]:focus,input[type=email]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-weak)}
+  .signin-menu{width:300px}
+  .tabs2{display:flex;border:1px solid var(--rule2);border-radius:8px;overflow:hidden;margin-bottom:10px}
+  .tabs2 button{flex:1;border:0;background:var(--paper);padding:7px;font-size:14px;color:var(--ink2)}
+  .tabs2 button.on{background:var(--ink);color:#fff}
+  #pwForm,#pwChangeForm{display:flex;flex-direction:column;gap:8px}
+  #pwForm input,#pwChangeForm input{padding:9px 11px;font-size:14px}
+  .pwnote{font-size:13px;color:var(--muted);margin:0}
+  .pwnote.err{color:var(--bad)}
+  .orline{text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0}
+  .acct{position:relative}
+  .acct-menu{position:absolute;right:0;top:calc(100% + 8px);width:280px;background:var(--paper);border:1px solid var(--rule2);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(15,23,42,.12);z-index:30}
+  .acct-menu h4{font-size:14px;margin-bottom:8px}
+  .tempbox{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--good-weak);font-size:14px}
+  .tempbox code{font-size:18px;font-weight:700;letter-spacing:.05em}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:8px;z-index:20;font-size:15px;max-width:90vw}
   .spinner{width:14px;height:14px;border:2px solid var(--rule2);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:-2px;margin-right:6px}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -297,12 +417,43 @@
     <div class="nav-links">
       <a href="#" data-go="setup">Practice</a>
       <a href="#leaderboard" data-go="board">Leaderboard</a>
-      <a href="#scoring" data-go="rubric">How scoring works</a>
+      <a href="#instructors" data-go="class">For instructors</a>
+      <a href="#how" data-go="info">How it works</a>
     </div>
     <div class="nav-right">
       <span class="cf" title="Workers, D1, Workers AI and AI Gateway"><b></b>Built on Cloudflare</span>
-      <a class="li-btn hide" id="liBtn" href="/auth/linkedin" aria-label="Continue with LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>Continue with LinkedIn</a>
-      <div class="acct hide" id="acct"><img id="acctPic" alt="" /><span id="acctName"></span><button id="logoutBtn">Sign out</button></div>
+      <div class="signin hide" id="signin">
+        <button class="ghost" id="signinBtn" aria-haspopup="true" aria-expanded="false">Sign in</button>
+        <div class="signin-menu hide" id="signinMenu" role="menu">
+          <p>Save your progress across devices. Optional.</p>
+          <div id="pwBox" class="hide">
+            <div class="tabs2" role="tablist"><button type="button" data-m="login" class="on">Sign in</button><button type="button" data-m="signup">Create account</button></div>
+            <form id="pwForm" autocomplete="on">
+              <input type="text" id="pwUser" placeholder="Username or email" autocomplete="username" maxlength="254" aria-label="Username" />
+              <input type="email" id="pwEmail" class="hide" placeholder="Email (optional)" autocomplete="email" maxlength="254" aria-label="Email, optional" />
+              <input type="password" id="pwPass" placeholder="Password" autocomplete="current-password" maxlength="128" aria-label="Password" />
+              <button class="btn" type="submit" id="pwSubmit">Sign in</button>
+              <p class="pwnote" id="pwNote"></p>
+              <button type="button" class="link" id="forgotBtn" style="align-self:flex-start;font-size:13px">Forgot password?</button>
+            </form>
+            <p class="orline hide" id="orLine">or continue with</p>
+          </div>
+          <a role="menuitem" class="prov hide" data-p="linkedin" href="/auth/linkedin"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0a66c2" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>Continue with LinkedIn</a>
+          <a role="menuitem" class="prov hide" data-p="google" href="/auth/google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</a>
+          <a role="menuitem" class="prov hide" data-p="microsoft" href="/auth/microsoft"><svg width="18" height="18" viewBox="0 0 23 23" aria-hidden="true"><path fill="#f35325" d="M1 1h10v10H1z"/><path fill="#81bc06" d="M12 1h10v10H12z"/><path fill="#05a6f0" d="M1 12h10v10H1z"/><path fill="#ffba08" d="M12 12h10v10H12z"/></svg>Continue with Microsoft</a>
+        </div>
+      </div>
+      <div class="acct hide" id="acct"><img id="acctPic" alt="" /><span id="acctName"></span><button id="pwMenuBtn" class="hide">Password</button><button id="logoutBtn">Sign out</button>
+        <div class="acct-menu hide" id="pwChange">
+          <h4 id="pwChangeTitle">Change your password</h4>
+          <form id="pwChangeForm">
+            <input type="password" id="pwCur" placeholder="Current password" autocomplete="current-password" maxlength="128" aria-label="Current password" />
+            <input type="password" id="pwNew" placeholder="New password (8+ characters)" autocomplete="new-password" maxlength="128" aria-label="New password" />
+            <button class="btn" type="submit">Save new password</button>
+            <p class="pwnote" id="pwChangeNote"></p>
+          </form>
+        </div>
+      </div>
       <button class="voice" id="muteBtn" aria-pressed="true" title="Turn the interviewer's voice on or off">Voice on</button>
     </div>
   </div>
@@ -322,6 +473,9 @@
             <button class="link" id="quickTech">or a software engineering question</button>
           </div>
           <p class="hero-note" style="margin-top:10px">One pharmacy technician question, spoken. Allow your microphone when the browser asks.</p>
+          <p class="proof hide" id="proofStrip"></p>
+          <div class="notice hide" id="resumeBar"><span id="resumeText"></span><span class="acts"><button class="btn" id="resumeBtn">Resume</button><button class="ghost" id="discardBtn">Discard</button></span></div>
+          <div class="notice hide" id="limitBar"><span id="limitText"></span></div>
         </div>
 
         <section class="panel why" aria-labelledby="whyTitle">
@@ -334,6 +488,7 @@
         </section>
 
         <div class="panel steps-form">
+          <div class="classbar hide" id="classBar"><p id="classBarText"></p><button class="link" id="leaveClass">Leave class</button></div>
           <div class="step">
             <span class="step-n">1</span>
             <div>
@@ -348,6 +503,12 @@
               <label class="field-label" for="company" style="margin-top:14px">Company name <span class="muted" style="font-weight:400">Optional</span></label>
               <input type="text" id="company" maxlength="60" placeholder="e.g. CVS, Delta, Emory Healthcare" />
               <p class="hint" style="margin-top:6px">Interviewing somewhere specific? The posting and the interviewer will use this name.</p>
+              <label class="field-label">Interview language</label>
+              <span class="seg" id="langSeg" role="group" aria-label="Interview language"><button data-lang="en" class="on">English</button><button data-lang="es">Español</button></span>
+              <p class="hint" style="margin-top:6px">Español: questions, feedback and the interviewer's voice in Spanish.</p>
+              <label class="field-label">Scores</label>
+              <span class="seg" id="scoreSeg" role="group" aria-label="Show scores"><button data-s="show" class="on">Show scores</button><button data-s="hide">Just feedback</button></span>
+              <p class="hint" style="margin-top:6px">Nervous? "Just feedback" hides every number and keeps the coaching.</p>
             </div>
           </div>
 
@@ -395,14 +556,37 @@
           <div class="actions">
             <button class="btn" id="goBtn">Build my interview</button>
             <span id="planStatus" class="muted small"></span>
+            <a href="#instructors" class="link" id="haveCode" style="margin-left:auto;font-size:14px">Have a class code?</a>
           </div>
         </div>
       </div>
 
       <aside class="stack">
+        <div class="panel pad side" id="dailyBox">
+          <h2>Question of the day</h2>
+          <p class="sub">One question, about a minute. Everyone gets the same one today.</p>
+          <div class="daily-row">
+            <select id="dailyKey" aria-label="Role for today's question">
+              <option value="pharm">Pharmacy technician</option>
+              <option value="cna">Nursing assistant (CNA)</option>
+              <option value="ma">Medical assistant</option>
+              <option value="rn">Registered nurse</option>
+              <option value="swe">Software engineering</option>
+            </select>
+            <button class="btn" id="dailyBtn">Answer today's question</button>
+          </div>
+          <p class="streak" id="streakLine"></p>
+          <p class="install hide" id="installRow"><button class="link" id="installBtn">Install Clutch on this device</button></p>
+        </div>
         <div class="panel pad side hide" id="progressBox">
           <h2>Your progress</h2>
-          <p class="sub" id="progressSub">Your last interviews on this device.</p>
+          <p class="sub" id="progressSub">Saved on this device.</p>
+          <div class="pstats" id="pStats"></div>
+          <div id="radarWrap"></div>
+          <p class="weak" id="weakLine"></p>
+          <div class="badges" id="badges"></div>
+          <details class="stories hide" id="storiesBox"><summary>My stories</summary><div id="storyList"></div></details>
+          <h3 class="mini hide" id="pastTitle">Past interviews</h3>
           <ol class="board prog" id="progressList"></ol>
         </div>
         <div class="panel pad side" id="leaderboard">
@@ -410,16 +594,6 @@
           <p class="sub">Top scores from today's sessions.</p>
           <ol class="board" id="board"><li class="empty">Loading scores</li></ol>
           <a href="#leaderboard" class="seeall" id="seeAll">See the full leaderboard</a>
-        </div>
-        <div class="panel pad side" id="scoring">
-          <h2>How scoring works</h2>
-          <p class="sub">Each answer is scored out of 100 against four criteria.</p>
-          <ul class="rubric">
-            <li><b>Clarity</b>Easy to follow, no rambling.</li>
-            <li><b>Structure</b>Situation, task, action, result.</li>
-            <li><b>Depth</b>Specifics, tools, numbers, trade-offs.</li>
-            <li><b>Relevance</b>Tied to what this employer needs.</li>
-          </ul>
         </div>
       </aside>
     </div>
@@ -443,6 +617,8 @@
           <ul class="plain" id="bGaps"></ul>
         </div>
       </div>
+      <div class="chips-row" id="bChips"></div>
+      <div class="resume-box hide" id="bResume"></div>
       <div class="rounds" id="bQs"></div>
       <div style="display:flex;align-items:center;gap:16px;margin-top:26px;flex-wrap:wrap">
         <button class="btn" id="startBtn">Start interview</button>
@@ -477,23 +653,26 @@
           </div>
           <label class="field-label" for="answer" id="answerLabel">Your answer</label>
           <textarea id="answer" class="caption" rows="5" placeholder="Your words appear here as you speak. You can also type, or fix anything before submitting."></textarea>
+          <p class="heard hide" id="heardNote"><b>Did we hear you right?</b> Speech-to-text gets some voices and accents wrong. Fix any words we misheard before you submit. You're scored on what you meant.</p>
+          <div class="selfrate" id="selfRate"><span>How did that feel?</span><button data-r="1">Rough</button><button data-r="2">Okay</button><button data-r="3">Good</button><button data-r="4">Great</button><span class="muted small">Optional. Compare it with the score.</span></div>
           <div style="display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap">
-            <button class="btn" id="submitBtn">Submit answer</button>
+            <button class="btn" id="submitBtn">Score my answer</button>
             <span class="muted small" id="sttNote"></span>
           </div>
         </div>
 
         <div id="resultArea" class="hide">
           <div class="scorehead">
-            <div class="ringWrap">
+            <div class="ringWrap scorebits">
               <svg width="112" height="112"><circle cx="56" cy="56" r="48" stroke="#e1e5ec" stroke-width="8" fill="none"/>
                 <circle id="ring" cx="56" cy="56" r="48" stroke="#1d4ed8" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302" style="transition:stroke-dashoffset 1s ease"/></svg>
               <div class="val"><div><b class="num" id="scoreNum">0</b><small>out of 100</small></div></div>
             </div>
-            <div id="deltaWrap" class="hide"><span class="delta" id="delta"></span></div>
-            <div class="crit" id="bars"></div>
+            <div id="deltaWrap" class="hide scorebits"><span class="delta" id="delta"></span></div>
+            <div class="crit scorebits" id="bars"></div>
           </div>
           <p class="verdict" id="verdict"></p>
+          <p class="calib hide scorebits" id="calib"></p>
           <div class="safety hide" id="safetyBox"><h4>Patient safety check <span>Rule-based, not AI</span></h4><div id="safetyItems"></div><p class="capnote hide" id="capNote"></p></div>
           <div class="insights">
             <div class="ins" id="deliveryBox"><h4>Delivery <span id="deliveryMode"></span></h4><div id="deliveryStats"></div></div>
@@ -505,12 +684,17 @@
           </div>
           <details class="better" id="answerBox"><summary>Your answer, with job keywords highlighted</summary><p class="transcript" id="answerMarked"></p></details>
           <details class="better" id="betterBox"><summary>Hear a stronger version of your answer</summary><p id="better"></p></details>
+          <div class="why-ask" id="whyBox">
+            <h4>Ask about this feedback</h4>
+            <form class="why-row" id="whyForm"><input type="text" id="whyInput" maxlength="300" placeholder="e.g. Why not higher? What should I have said first?" aria-label="Ask about this feedback" /><button class="ghost" type="submit" id="whyBtn">Ask</button></form>
+            <div id="whyLog"></div>
+          </div>
           <div class="fu hide" id="fuBox">
             <h4>Follow-up question</h4>
             <p id="fuText"></p>
             <button class="btn" id="fuBtn">Answer the follow-up</button>
           </div>
-          <div class="next"><button class="ghost" id="retryBtn">Try this question again</button><button class="ghost" id="nextBtn">Next question</button></div>
+          <div class="next"><button class="ghost" id="storyBtn">Save to my stories</button><button class="ghost" id="retryBtn">Try this question again</button><button class="ghost" id="nextBtn">Next question</button></div>
         </div>
       </div>
     </div>
@@ -534,13 +718,17 @@
             </div>
           </div>
           <div class="rep-actions">
-            <button class="btn" id="postBtn">Post to leaderboard</button>
+            <button class="btn scorebits" id="postBtn">Post to leaderboard</button>
             <button class="ghost" id="copyBtn">Copy share link</button>
             <a class="ghost" id="openShare" target="_blank" rel="noopener">Open report card</a>
             <button class="ghost" id="againBtn">Practice again</button>
           </div>
         </div>
-        <div class="panel pad hide" id="improveBox">
+        <div class="panel pad reject hide" id="rejectBox">
+          <h2 class="section-title">Why you might be passed over</h2>
+          <p id="rejectText"></p>
+        </div>
+        <div class="panel pad hide scorebits" id="improveBox">
           <h2 class="section-title">Proof you improved</h2>
           <div class="improve" id="improveBody"></div>
         </div>
@@ -553,15 +741,16 @@
           <table class="qs"><tbody id="perQ"></tbody></table>
         </div>
         <div class="panel pad">
-          <h2 class="section-title">Your 5-day plan</h2>
-          <div id="plan"></div>
+          <h2 class="section-title">Your next steps</h2>
+          <div class="steps-next" id="plan"></div>
+          <div class="res" id="resList"></div>
         </div>
       </div>
 
       <aside class="stack">
         <div class="panel pad side hide" id="shareBox">
           <h2>Share your report card</h2>
-          <p class="sub">Scores and plan only. Your audio and answers are never shared.</p>
+          <p class="sub">Scores and next steps only. Your audio and answers are never shared.</p>
           <div class="share">
             <img id="qr" alt="QR code linking to your report card" onerror="this.style.display='none'" />
             <div style="flex:1;min-width:0"><input type="text" id="shareUrl" readonly onclick="this.select()" aria-label="Share link" /><p class="muted small" style="margin-top:8px">Scan with a phone camera to open it.</p></div>
@@ -586,9 +775,93 @@
       <div style="margin-top:22px"><button class="btn" id="boardPractice">Practice an interview</button></div>
     </div>
   </section>
+  <section id="s-class" class="hide">
+  <div class="panel pad" style="padding:32px;max-width:920px">
+    <div id="classJoin" style="padding-bottom:26px;margin-bottom:26px;border-bottom:1px solid var(--rule)">
+      <h1>Join your class</h1>
+      <p class="muted" style="margin-top:6px">Got a code from your instructor or career center? Enter it to practice the same role as your class.</p>
+      <form class="joinrow" id="joinForm" style="max-width:420px"><input type="text" id="joinCode" maxlength="6" placeholder="Class code" aria-label="Class code" /><button class="btn" type="submit">Join</button></form>
+    </div>
+    <div id="classCreate">
+      <h1>Create a class code</h1>
+      <p class="muted" style="margin-top:6px">Students practice the role you choose. Only you can see their results, through a private link.</p>
+      <label class="field-label" for="cName">Class name</label>
+      <input type="text" id="cName" maxlength="80" placeholder="e.g. Pharmacy Tech Cohort, Spring 2027" />
+      <label class="field-label" for="cOrg">Organization <span class="muted" style="font-weight:400">Optional</span></label>
+      <input type="text" id="cOrg" maxlength="80" placeholder="e.g. GSU Career Services" />
+      <label class="field-label" for="cPreset">Role to practice</label>
+      <select id="cPreset"></select>
+      <label class="field-label" for="cJob">Job posting</label>
+      <textarea id="cJob" rows="7"></textarea>
+      <p class="hint" style="margin-top:6px">Filled in from the role you picked. Paste a real posting to use that instead.</p>
+      <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><button class="btn" id="cCreateBtn">Create class code</button><button class="ghost" id="cCancel">Cancel</button></div>
+      <div class="myclasses hide" id="myClasses"></div>
+    </div>
+    <div id="classMade" class="hide">
+      <h1>Your class is ready</h1>
+      <p class="muted" style="margin-top:6px">Students enter this code on the home page, or open the student link.</p>
+      <div class="bigcode num" id="madeCode"></div>
+      <label class="field-label">Student link</label>
+      <div class="linkrow"><input type="text" id="madeStudent" readonly /><button class="ghost" data-copy="madeStudent">Copy</button></div>
+      <label class="field-label">Your private dashboard link</label>
+      <div class="linkrow"><input type="text" id="madeTeacher" readonly /><button class="ghost" data-copy="madeTeacher">Copy</button></div>
+      <p class="warnnote">Keep the dashboard link private. Anyone with it can see your students' scores. It's also saved in this browser under "For instructors and career centers."</p>
+      <div style="margin-top:20px"><button class="btn" id="madeOpen">Open dashboard</button></div>
+    </div>
+    <div id="classDash" class="hide">
+      <p class="muted small" id="dashOrg"></p>
+      <h1 id="dashName"></h1>
+      <p class="muted" id="dashTitle" style="margin-top:4px"></p>
+      <div class="dash-sum" id="dashSum"></div>
+      <table class="dash"><thead><tr><th>Student</th><th>Interviews</th><th>First score</th><th>Best</th><th>Change</th><th>Last practiced</th></tr></thead><tbody id="dashRows"></tbody></table>
+      <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><button class="ghost" id="dashRefresh">Refresh</button><span class="muted small" id="dashCode" style="align-self:center"></span></div>
+    </div>
+  </div>
+  </section>
+  <section id="s-info" class="hide">
+    <div class="panel pad info" style="padding:32px;max-width:920px">
+      <h1>How Clutch works</h1>
+      <h2 id="scoring">How answers are scored</h2>
+      <p>Each answer gets a score out of 100, graded the way a real hiring manager would grade an entry-level candidate. A solid answer with a real example and the right instincts lands in the 70s, even without numbers or polish.</p>
+      <ul>
+        <li><b>Clarity:</b> easy to follow.</li>
+        <li><b>Structure:</b> what was going on, what you did, how it turned out.</li>
+        <li><b>Depth:</b> specific details, tools or numbers.</li>
+        <li><b>Relevance:</b> tied to what this job needs.</li>
+      </ul>
+      <p>Healthcare answers also go through a patient safety check made of fixed rules, not AI. A privacy slip, guessing, or acting outside your role caps that answer at 70.</p>
+      <p>Speech-to-text makes more mistakes with some voices and accents. You can always fix the transcript before scoring, and the grader is told never to lower a score for accent, grammar or misheard words.</p>
+      <h2>Free, with a daily limit</h2>
+      <p>Clutch runs on Cloudflare's free plan, which includes a fixed amount of AI each day. When it runs out, Clutch tells you when it resets. Your progress is always saved.</p>
+      <h2>Privacy</h2>
+      <ul>
+        <li><b>Audio:</b> turned into text, then thrown away. Never stored.</li>
+        <li><b>Your answers:</b> kept with the interview for 2 days so you can ask about your feedback, then deleted. They never appear on a report card.</li>
+        <li><b>Resume:</b> read once to write your questions. Never stored.</li>
+        <li><b>Report cards:</b> scores, questions and next steps, with the name you choose. Anyone with the link can see one. Deleted after 6 months.</li>
+        <li><b>Leaderboard:</b> only if you press Post, with the name you choose.</li>
+        <li><b>Google or LinkedIn sign-in:</b> your name and photo, plus your history and progress. No email address.</li>
+        <li><b>Username account:</b> your username, your email if you add one, and your password stored only in scrambled (hashed) form that no one can read, including the site owner. The owner can see usernames and emails, and can reset a forgotten password.</li>
+        <li><b>Classes:</b> if you join one, your name and scores go to that instructor.</li>
+        <li><b>This device:</b> your streak, badges, stories and past interviews are saved in this browser.</li>
+      </ul>
+      <h2>Delete my data</h2>
+      <p>This deletes everything saved in this browser. If you're signed in, it also deletes your account, history, progress, class results and report cards from Clutch's database.</p>
+      <div style="margin-top:14px"><button class="ghost" id="deleteBtn">Delete my data</button></div>
+    </div>
+  </section>
+  <section id="s-admin" class="hide">
+    <div class="panel pad" style="padding:32px;max-width:1000px">
+      <h1>Accounts</h1>
+      <p class="muted" style="margin-top:6px">Owner only. Passwords are never shown, because they're stored scrambled. To help someone who forgot theirs, reset it and give them the temporary password.</p>
+      <form class="joinrow" id="adminForm" style="max-width:520px"><input type="password" id="adminKey" placeholder="Admin key" autocomplete="off" aria-label="Admin key" /><button class="btn" type="submit">Open</button></form>
+      <div id="adminTemp"></div>
+      <table class="dash" style="margin-top:18px"><thead><tr><th>Username</th><th>Email</th><th>Created</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead><tbody id="adminRows"><tr><td colspan="6" class="muted">Enter your admin key to see accounts.</td></tr></tbody></table>
+    </div>
+  </section>
 </main>
 
-<footer><div class="in"><span>Clutch, built at Tech League Champion Round, Georgia State University</span><span>Runs on Cloudflare Workers, D1, Workers AI and AI Gateway</span></div></footer>
+<footer><div class="in"><span>Clutch started at Tech League Champion Round, Georgia State University. Now in active development.</span><span>Runs on Cloudflare Workers, D1, Workers AI and AI Gateway</span></div></footer>
 
 <details class="hood" id="hood">
   <summary><b>System log</b><span id="hoodSum">0 AI calls</span></summary>
@@ -597,6 +870,7 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+try{ if (new URLSearchParams(location.search).get("debug")==="1") localStorage.setItem("clutch_debug","1"); if (localStorage.getItem("clutch_debug")==="1") document.body.classList.add("debug"); }catch{}
 const S = { plan:null, queue:[], idx:0, results:[], muted:false, recording:false, myName:"", track:"tech", report:null, user:null, quick:false };
 const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch{ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} } };
 
@@ -631,6 +905,11 @@ Ironclad Financial, Atlanta, GA
 Join our SOC team protecting a regional bank. You'll triage alerts in our SIEM, investigate phishing emails reported by employees, help run vulnerability scans, document incidents, and support tabletop exercises for incident response.
 Requirements: pursuing a degree in CS, IT or Cybersecurity; understanding of networking (TCP/IP, DNS, firewalls); familiarity with Linux and the command line; curiosity and careful documentation habits.
 Nice to have: Security+, Python scripting, CTF experience, familiarity with MITRE ATT&CK.` },
+  cna: { label:"Nursing assistant (CNA)", track:"healthcare", job:`Certified Nursing Assistant, Long-Term Care (Day or Evening Shift)
+Oakview Senior Living, Atlanta, GA
+Care for 10 to 12 residents per shift in a 120-bed skilled nursing and memory care community. You'll help residents with bathing, dressing, eating and mobility, take and record vital signs, reposition residents and use mechanical lifts safely, report changes in condition to the nurse, and document care in the EHR.
+Requirements: active Georgia CNA certification; BLS; safe transfer and lift techniques; patience and respect for resident dignity and rights; clear communication with nurses and families.
+Nice to have: dementia care experience, bilingual (Spanish).` },
   ma: { label:"Medical assistant", track:"healthcare", job:`Clinical Medical Assistant, Family Medicine
 Peach State Primary Care, Atlanta, GA
 Support providers in a busy family medicine clinic seeing 40+ patients a day. You'll room patients, take vital signs and medical histories, document in the EHR, give injections and vaccines under protocol, collect specimens, and schedule follow-ups and referrals.
@@ -643,13 +922,16 @@ Requirements: degree in CS, Information Systems or a health field; basic SQL; st
 Nice to have: Epic or Cerner experience or certification, pharmacy or nursing background, HL7/FHIR exposure.` },
 };
 
-function show(id){ for (const s of ["s-setup","s-brief","s-room","s-report","s-board"]) $(s).classList.toggle("hide", s!==id);
-  document.querySelectorAll("[data-go]").forEach(a=>a.classList.toggle("on", (a.dataset.go==="board" && id==="s-board") || (a.dataset.go==="setup" && id!=="s-board"))); window.scrollTo({top:0,behavior:"smooth"}); }
+function show(id){ for (const s of ["s-setup","s-brief","s-room","s-report","s-board","s-class","s-info","s-admin"]) $(s).classList.toggle("hide", s!==id);
+  document.querySelectorAll("[data-go]").forEach(a=>a.classList.toggle("on", (a.dataset.go==="board" && id==="s-board") || (a.dataset.go==="class" && id==="s-class") || (a.dataset.go==="info" && id==="s-info") || (a.dataset.go==="setup" && !["s-board","s-class","s-info"].includes(id)))); window.scrollTo({top:0,behavior:"smooth"}); }
 function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.setAttribute("role","alert"); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),5000); }
+function limitText(reset){ const t = reset ? new Date(reset).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) : "midnight UTC"; return `Clutch has used all of today's free AI time. It resets at ${t} your time. Your progress is saved.`; }
+function showLimit(reset){ $("limitText").textContent = limitText(reset); $("limitBar").classList.remove("hide"); }
 async function api(path, body){
   const r = await fetch(path, { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(body) });
   const d = await r.json().catch(()=>({ error:"The server sent an unreadable response." }));
   logMeta(d._meta);
+  if (d.limit) { showLimit(d.reset_at); throw new Error(limitText(d.reset_at)); }
   if (!r.ok || d.error) throw new Error(d.error || ("Request failed ("+r.status+")"));
   return d;
 }
@@ -677,11 +959,13 @@ function browserSay(text){
   return new Promise((res)=>{
     if (!("speechSynthesis" in window)) return res();
     const u=new SpeechSynthesisUtterance(text); u.rate=1.03; u.onend=res; u.onerror=res;
+    const lg = S.plan?.lang==="es" ? "es" : "en"; u.lang = lg==="es" ? "es-US" : "en-US";
+    try{ const v = speechSynthesis.getVoices().find(v=>v.lang && v.lang.toLowerCase().startsWith(lg)); if (v) u.voice=v; }catch{}
     speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 25000);
   });
 }
 let sayToken=0, sayResolve=null;
-async function say(text){
+async function say(text, opts={}){
   const my=++sayToken;
   if (S.muted || !text){ if (!S.recording) setStatus("Your turn. Press the mic to answer.", null); return; }
   setStatus("Interviewer is speaking","talk");
@@ -689,7 +973,7 @@ async function say(text){
   if (S.serverVoice !== false){
     try{
       const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 9000);
-      const r = await fetch("/api/speak", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ text }), signal: ctl.signal });
+      const r = await fetch("/api/speak", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ text, lang: S.plan?.lang==="es" ? "es" : "en", cache: !!opts.cache }), signal: ctl.signal });
       clearTimeout(to);
       const m = r.headers.get("x-clutch-meta"); if (m) try{ logMeta(JSON.parse(m)); }catch{}
       if (!r.ok || !(r.headers.get("content-type")||"").includes("audio")) throw new Error("no audio");
@@ -712,7 +996,8 @@ document.querySelectorAll("[data-go]").forEach(a=> a.onclick=(e)=>{
   e.preventDefault();
   if (a.dataset.go==="board") return showBoard(true);
   if (!goHome(true)) return;
-  if (a.dataset.go==="rubric") setTimeout(()=>$("scoring").scrollIntoView({behavior:"smooth", block:"start"}), 60);
+  if (a.dataset.go==="class") return openClassPage();
+  if (a.dataset.go==="info") return show("s-info");
 });
 $("seeAll").onclick=(e)=>{ e.preventDefault(); showBoard(true); };
 $("boardPractice").onclick=()=> goHome(false);
@@ -753,6 +1038,9 @@ loadBoard(); setInterval(loadBoard, 15000);
 
 // ---------- setup ----------
 const employerOf = (job)=> (job.split("\n")[1]||"").split(",")[0].trim();
+S.lang = "en";
+document.querySelectorAll("#langSeg button").forEach(b=> b.onclick=()=>{ S.lang=b.dataset.lang; document.querySelectorAll("#langSeg button").forEach(x=>x.classList.toggle("on", x===b)); });
+const areaLabel = ()=>{ const k = S.plan?.bank || S.plan?.key || ""; return (k ? k === "pharm" : (S.plan?.role||"").toLowerCase().includes("pharmacy")) ? "PTCE area" : "Topic"; };
 function renderPresets(){
   $("presets").innerHTML = Object.entries(PRESETS).filter(([,p])=>p.track===S.track)
     .map(([k,p])=>`<button class="preset ${S.preset===k?"on":""}" data-k="${k}"><span>${esc(p.label)}</span></button>`).join("");
@@ -812,10 +1100,11 @@ $("resumePasteToggle").onclick = (e)=>{ e.preventDefault(); const t=$("resume");
 $("goBtn").onclick = async ()=>{
   const job=$("job").value.trim(); if (job.length<40){ toast("Paste a job posting first, or choose a sample role in step 1."); $("job").focus(); return; }
   S.myName = $("name").value.trim() || "Anonymous";
+  if (S.classCode && !S.user && !$("name").value.trim()){ toast("Add your name in step 4 so your instructor knows it's you."); $("name").focus(); return; }
   $("goBtn").disabled=true; $("planStatus").innerHTML='<span class="spinner"></span>Reading the posting and writing your questions';
   try{
-    S.plan = await api("/api/plan", { job, resume:$("resume").value, track:S.track, preset:S.preset||"" }); S.quick=false;
-    S.queue = S.plan.questions.map(q=>({ ...q })); S.idx=0; S.results=[]; S.report=null;
+    S.plan = await api("/api/plan", { job, resume:$("resume").value, track:S.track, preset:S.preset||"", level:levelFromProgress(), lang:S.lang, class_code:S.classCode||"" }); S.quick=false;
+    S.queue = S.plan.questions.map(q=>({ ...q })); S.idx=0; S.results=[]; S.report=null; clearActive();
     renderBrief(); show("s-brief");
   }catch(e){ toast("Couldn't build the interview. "+e.message); }
   finally{ $("goBtn").disabled=false; $("planStatus").textContent=""; }
@@ -829,6 +1118,17 @@ function renderBrief(){
   $("bQs").innerHTML = p.questions.map((q,i)=>`<div class="round"><span class="n">${i+1}</span><span class="t">${esc(q.type)}</span><span class="muted hide-sm">Revealed when you start</span>
     <span class="seg" role="group" aria-label="Answer mode for question ${i+1}"><button data-i="${i}" data-m="speak" class="on">Speak</button><button data-i="${i}" data-m="type">Type</button></span></div>`).join("");
   S.queue.forEach(q=>q.mode="speak");
+  const lvl = { 1:"Difficulty: easier, to build your base", 2:"Difficulty: standard", 3:"Difficulty: harder, because you've been scoring well" }[p.difficulty||2];
+  $("bChips").innerHTML = [lvl, p.lang==="es" ? "En español" : "", p.bank ? "Hand-written questions with a patient safety check" : "", p.klass ? `Class: ${p.klass.name}` : ""].filter(Boolean).map(t=>`<span class="infochip">${esc(t)}</span>`).join("");
+  const m = p.resume_match;
+  if (m){
+    $("bResume").innerHTML = `<h3>Your resume vs this posting <span>Keyword match, counted directly. Not AI.</span></h3>
+      <p style="margin-top:8px"><b class="num" style="font-size:26px;color:${scoreColor(m.score)}">${m.score}%</b> <span class="muted">of the posting's key terms appear in your resume.</span></p>
+      ${m.matched.length?`<p class="lbl" style="margin-top:10px">On your resume</p><div class="chips">${m.matched.map(t=>`<span class="chip hit">${esc(t)}</span>`).join("")}</div>`:""}
+      ${m.missing.length?`<p class="lbl" style="margin-top:10px">Missing, if you have the experience, add it</p><div class="chips">${m.missing.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>`:""}
+      ${m.rewrites.length?`<p class="lbl" style="margin-top:14px">Suggested rewrites, using only facts already on your resume</p>${m.rewrites.map(x=>`<div class="rw"><div><small>Now</small>${esc(x.before)}</div><div><small>Try</small>${esc(x.after)}</div></div>`).join("")}`:""}`;
+    $("bResume").classList.remove("hide");
+  } else $("bResume").classList.add("hide");
   document.querySelectorAll("#bQs .seg button").forEach(b=> b.onclick=()=>{
     S.queue[+b.dataset.i].mode=b.dataset.m;
     b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b));
@@ -860,7 +1160,7 @@ async function askQuestion(first){
   const mainNum = S.queue.slice(0,S.idx+1).filter(x=>!x.followup && !x.retry).length;
   $("qnum").textContent = q.followup ? `Question ${mainNum}, follow-up` : q.retry ? `Question ${mainNum}, try ${q.attempt}` : `Question ${mainNum} of ${S.plan.questions.length}`;
   $("qtag").textContent = q.followup ? "Follow-up" : q.type;
-  $("qdomain").textContent = q.domain ? `PTCE area: ${q.domain}` : "";
+  $("qdomain").textContent = q.domain ? `${areaLabel()}: ${q.domain}` : "";
   $("qtext").textContent = q.q;
   $("answer").value=""; $("sttNote").textContent=""; $("timer").textContent="2:00"; S.speakMs=0; S.left=120; $("recHint").textContent="Press to answer out loud";
   const typed = q.mode==="type";
@@ -868,8 +1168,12 @@ async function askQuestion(first){
   $("answerLabel").textContent = typed ? "Type your answer" : "Your answer";
   $("answer").placeholder = typed ? "Type your answer here. Aim for a full STAR answer: situation, task, action, result." : "Your words appear here as you speak. You can also fix anything before submitting.";
   $("answerArea").classList.remove("hide"); $("resultArea").classList.add("hide");
+  $("heardNote").classList.add("hide"); S.selfRate=0; document.querySelectorAll("#selfRate button").forEach(b=>b.classList.remove("on"));
+  $("whyLog").innerHTML=""; $("whyInput").value=""; $("whyForm").classList.remove("hide"); $("storyBtn").disabled=false; $("storyBtn").textContent="Save to my stories";
   $("submitBtn").disabled=false; renderProgress();
-  await say(q.retry ? "Let's try that again. " + q.q : (first && S.plan.opener ? S.plan.opener+" " : "") + q.q);
+  const pre = q.retry ? (S.plan.lang==="es" ? "Intentémoslo otra vez." : "Let's try that again.") : (first && S.plan.opener ? S.plan.opener : "");
+  if (pre) await say(pre);
+  if (S.queue[S.idx]===q) await say(q.q, { cache:true });   // question audio is cached and reused for free
   if (typed) $("answer").focus();
   else if (S.quick && !S.recording && !$("s-room").classList.contains("hide") && S.queue[S.idx]===q){
     $("autoNote").textContent="Recording. Answer out loud, up to 60 seconds."; $("autoNote").classList.remove("hide");
@@ -894,7 +1198,7 @@ async function startRec(limit){
   liveFinal = $("answer").value ? $("answer").value+" " : "";
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SR){
-    recog = new SR(); recog.continuous=true; recog.interimResults=true; recog.lang="en-US";
+    recog = new SR(); recog.continuous=true; recog.interimResults=true; recog.lang = S.plan?.lang==="es" ? "es-US" : "en-US";
     recog.onresult = (ev)=>{ let interim=""; for (let i=ev.resultIndex;i<ev.results.length;i++){ const t=ev.results[i][0].transcript; if (ev.results[i].isFinal) liveFinal+=t+" "; else interim+=t; } $("answer").value = liveFinal+interim; };
     recog.onend = ()=>{ if (S.recording) try{ recog.start(); }catch{} };
     try{ recog.start(); }catch{}
@@ -924,8 +1228,8 @@ async function stopRec(){
     const r = await fetch("/api/transcribe", { method:"POST", headers:{ "content-type": blob.type }, body: blob, signal: ctl.signal });
     clearTimeout(to);
     const d = await r.json(); logMeta(d._meta);
-    if (d.text && d.text.length > browserText.length*0.5){ $("answer").value = d.text; $("sttNote").textContent="Transcribed by Whisper. Edit anything before you submit."; }
-    else $("sttNote").textContent = browserText ? "Transcript ready. Edit anything before you submit." : "No speech was picked up. Check your mic and try again, or type your answer.";
+    if (d.text && d.text.length > browserText.length*0.5){ $("answer").value = d.text; $("sttNote").textContent=""; $("heardNote").classList.remove("hide"); }
+    else { $("sttNote").textContent = browserText ? "" : "No speech was picked up. Check your mic and try again, or type your answer."; if (browserText) $("heardNote").classList.remove("hide"); }
   }catch{ $("sttNote").textContent = browserText ? "Transcript ready." : "Transcription didn't work. Type your answer instead."; }
   S.transcribing=false;
   setStatus("Submit when you're ready", null);
@@ -1016,7 +1320,7 @@ $("submitBtn").onclick = async ()=>{
       delivery: analysis.wpm ? { wpm:analysis.wpm, fillers_per_100:analysis.per100, seconds:analysis.seconds } : null });
     S.lastAnswer = $("answer").value;
     S.results.push({ q:q.q, type:q.followup?"follow-up":q.type, mode:q.mode||"speak", analysis, ...g });
-    renderResult(g, analysis); renderProgress();
+    renderResult(g, analysis); renderProgress(); recordAnswer(g); saveActive();
     say(g.spoken_feedback);
   }catch(e){ toast("Scoring didn't finish. "+e.message); $("submitBtn").disabled=false; setStatus("Try submitting again",null); }
 };
@@ -1039,6 +1343,10 @@ function renderResult(g, a){
   $("fixes").innerHTML = g.fixes.map(s=>`<li>${esc(s)}</li>`).join("");
   renderInsights(a);
   $("autoNote").classList.add("hide");
+  { const lab=["","Rough","Okay","Good","Great"][S.selfRate||0];
+    const band = g.score>=85?4:g.score>=70?3:g.score>=55?2:1;
+    $("calib").textContent = S.selfRate ? (S.selfRate===band ? `You felt "${lab}", and the score agrees. Good self-read.` : S.selfRate>band ? `You felt "${lab}". The score came in lower. Check the fixes below to see what the interviewer missed.` : `You felt "${lab}", but it scored better than you thought. Trust that answer more.`) : "";
+    $("calib").classList.toggle("hide", !S.selfRate); }
   if (g.delta!=null){
     const d=g.delta, el=$("delta");
     el.className = "delta " + (d>0?"up":d<0?"down":"same");
@@ -1061,7 +1369,31 @@ function renderResult(g, a){
   $("nextBtn").className = g.follow_up ? "ghost" : "btn";
   $("fuBox").classList.toggle("hide", !g.follow_up); $("fuText").textContent = g.follow_up || "";
   S.pendingFollowUp = g.follow_up || "";
-  if (S.quick){ $("fuBox").classList.add("hide"); S.pendingFollowUp=""; $("nextBtn").textContent = "Build a full interview"; $("nextBtn").className = "btn"; }
+  if (S.quick){ $("fuBox").classList.add("hide"); S.pendingFollowUp=""; $("nextBtn").textContent = S.plan.daily ? "Done for today" : "Build a full interview"; $("nextBtn").className = "btn"; }
+}
+document.querySelectorAll("#selfRate button").forEach(b=> b.onclick=()=>{ S.selfRate=+b.dataset.r; document.querySelectorAll("#selfRate button").forEach(x=>x.classList.toggle("on", x===b)); });
+$("whyForm").onsubmit = async (e)=>{
+  e.preventDefault();
+  const msg=$("whyInput").value.trim(); if (msg.length<3) return;
+  const q=S.queue[S.idx]; $("whyBtn").disabled=true;
+  $("whyLog").insertAdjacentHTML("beforeend", `<p class="q">You asked: ${esc(msg)}</p><p class="a" id="whyPending"><span class="spinner"></span></p>`);
+  try{
+    const d = await api("/api/ask", { session_id:S.plan.session_id, question:q.q, message:msg });
+    $("whyPending").outerHTML = `<p class="a">${esc(d.reply)}</p>`; $("whyInput").value="";
+    if (d.left<=0) $("whyForm").classList.add("hide");
+  }catch(err){ $("whyPending").outerHTML = `<p class="a muted">${esc(err.message)}</p>`; }
+  finally{ $("whyBtn").disabled=false; }
+};
+$("storyBtn").onclick = ()=>{
+  const q=S.queue[S.idx]; const list=store.get("clutch_stories", []);
+  list.unshift({ at:Date.now(), q:q.q, text:S.lastAnswer||"", role:S.plan.role }); store.set("clutch_stories", list.slice(0,30));
+  $("storyBtn").textContent="Saved"; $("storyBtn").disabled=true; renderStories();
+};
+function renderStories(){
+  const list=store.get("clutch_stories", []);
+  $("storiesBox").classList.toggle("hide", !list.length);
+  $("storyList").innerHTML = list.map((s,i)=>`<div class="story"><small>${esc(s.role||"")}: ${esc(s.q.slice(0,90))}${s.q.length>90?"...":""}</small>${esc(s.text)} <button data-del="${i}">Remove</button></div>`).join("");
+  document.querySelectorAll("#storyList [data-del]").forEach(b=> b.onclick=()=>{ const l=store.get("clutch_stories", []); l.splice(+b.dataset.del,1); store.set("clutch_stories", l); renderStories(); });
 }
 $("retryBtn").onclick = async ()=>{
   stopTalking();
@@ -1078,6 +1410,7 @@ $("fuBtn").onclick = async ()=>{
 $("betterBox").addEventListener("toggle", ()=>{ if ($("betterBox").open) { stopTalking(); say($("better").textContent); } });
 $("nextBtn").onclick = async ()=>{
   stopTalking();
+  if (S.quick && S.plan.daily){ S.quick=false; goHome(false); renderStats(); return; }
   if (S.quick){ const t=S.plan.track; S.quick=false; goHome(false); setTrack(t==="tech"?"tech":"healthcare"); setTimeout(()=>$("presets").scrollIntoView({behavior:"smooth",block:"center"}),80); return; }
   if (S.idx < S.queue.length-1){ S.idx++; await askQuestion(false); }
   else finish();
@@ -1085,12 +1418,14 @@ $("nextBtn").onclick = async ()=>{
 
 // ---------- report ----------
 async function finish(){
-  show("s-report"); $("headline").innerHTML='<span class="spinner"></span>Writing your report'; $("plan").innerHTML=""; $("perQ").innerHTML=""; $("repStats").innerHTML=""; $("improveBox").classList.add("hide"); $("shareBox").classList.add("hide");
+  show("s-report"); $("headline").innerHTML='<span class="spinner"></span>Writing your report'; $("plan").innerHTML=""; $("perQ").innerHTML=""; $("repStats").innerHTML=""; $("improveBox").classList.add("hide"); $("rejectBox").classList.add("hide"); $("shareBox").classList.add("hide");
   $("tier").textContent=""; $("signal").textContent=""; $("openShare").classList.add("hide"); $("copyBtn").classList.add("hide");
   try{
     const r = await api("/api/report", { name:S.myName, session_id:S.plan.session_id });
     S.report=r;
     animateRing($("ring2"), $("overallNum"), r.overall);
+    $("rejectText").textContent = r.rejection_risk || ""; $("rejectBox").classList.toggle("hide", !r.rejection_risk);
+    { const d=progLoad(); d.fulls=(d.fulls||0)+1; progSave(d); renderStats(); }
     if (r.improvement && r.improvement.best > r.improvement.first){
       $("improveBody").innerHTML = `<div><b class="num" style="color:var(--muted)">${r.improvement.first}</b><span>First tries</span></div><div><b class="num" style="color:var(--good)">${r.improvement.best}</b><span>After retrying</span></div><div><b class="num" style="color:var(--good)">${r.improvement.best-r.improvement.first>=0?"+":""}${r.improvement.best-r.improvement.first}</b><span>Points gained on ${r.improvement.questions} question${r.improvement.questions>1?"s":""}</span></div>`;
       $("improveBox").classList.remove("hide");
@@ -1101,8 +1436,10 @@ async function finish(){
     $("signal").textContent = r.hire_signal;
     $("headline").textContent = r.headline;
     $("rRole").textContent = [S.plan.role, S.plan.company!=="Unknown"?S.plan.company:""].filter(Boolean).join(", ");
-    $("perQ").innerHTML = (r.rounds||[]).map(x=>`<tr><td class="t">${esc(x.type)}<div class="muted" style="font-size:12px">${x.mode==="type"?"Typed":"Spoken"}${x.attempts>1?`, ${x.attempts} tries`:""}</div></td><td>${esc(x.q)}${x.domain?`<div class="domain">PTCE area: ${esc(x.domain)}</div>`:""}<div class="muted small" style="margin-top:2px">${esc(x.verdict||"")}</div></td><td class="s num" style="color:${scoreColor(x.score)}">${x.attempts>1 && x.first<x.score?`<span class="muted" style="font-weight:500">${x.first} to </span>`:""}${x.score}</td></tr>`).join("");
-    $("plan").innerHTML = r.gap_plan.map(d=>`<div class="day"><span class="d">${esc(d.day)}</span><div>${esc(d.task)}<small>${esc(d.resource)}</small></div></div>`).join("");
+    $("perQ").innerHTML = (r.rounds||[]).map(x=>`<tr><td class="t">${esc(x.type)}<div class="muted" style="font-size:12px">${x.mode==="type"?"Typed":"Spoken"}${x.attempts>1?`, ${x.attempts} tries`:""}</div></td><td>${esc(x.q)}${x.domain?`<div class="domain">${areaLabel()}: ${esc(x.domain)}</div>`:""}<div class="muted small" style="margin-top:2px">${esc(x.verdict||"")}</div></td><td class="s num" style="color:${scoreColor(x.score)}">${x.attempts>1 && x.first<x.score?`<span class="muted" style="font-weight:500">${x.first} to </span>`:""}${x.score}</td></tr>`).join("");
+    $("plan").innerHTML = (r.next_steps||[]).map((d,i)=>`<div class="step-row"><span class="n">${i+1}</span><div>${esc(d.task)}${d.fix?`<small>${esc(d.fix)}</small>`:""}</div></div>`).join("");
+    $("resList").innerHTML = (r.resources||[]).length ? `<p class="lbl" style="margin-top:14px">Free resources</p>` + r.resources.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join("") : "";
+    clearActive();
     if (r.share_url){
       $("shareBox").classList.remove("hide"); $("shareUrl").value=r.share_url; $("openShare").href=r.share_url;
       $("openShare").classList.remove("hide"); $("copyBtn").classList.remove("hide");
@@ -1153,32 +1490,337 @@ async function loadMe(){
   try{
     const d = await fetch("/api/me").then(r=>r.json());
     S.user = d.user;
-    $("liBtn").classList.toggle("hide", !d.linkedin || !!d.user);
+    const prov = d.providers || { linkedin: !!d.linkedin };
+    document.querySelectorAll("#signinMenu .prov").forEach(a=>a.classList.toggle("hide", !prov[a.dataset.p]));
+    const anyProv = Object.values(prov).some(Boolean);
+    S.contact = d.contact || "";
+    $("pwBox").classList.toggle("hide", !d.accounts); $("orLine").classList.toggle("hide", !(d.accounts && anyProv));
+    $("signin").classList.toggle("hide", !!d.user || !(anyProv || d.accounts));
+    $("pwMenuBtn").classList.toggle("hide", !(d.user && d.user.via==="password"));
     $("acct").classList.toggle("hide", !d.user);
     if (d.user){
       $("acctName").textContent = d.user.name; $("acctPic").src = d.user.picture || ""; $("acctPic").classList.toggle("hide", !d.user.picture);
-      $("name").value = d.user.name; $("name").disabled = true; $("nameHint").textContent = "From your LinkedIn profile.";
+      $("name").value = d.user.name; $("name").disabled = true; $("nameHint").textContent = d.user.via==="password" ? "From your account." : `From your ${({linkedin:"LinkedIn",google:"Google",microsoft:"Microsoft"})[d.user.via]||""} account.`.replace("your  account","your account");
       S.myName = d.user.name;
+      try{ const r = await fetch("/api/progress").then(r=>r.json()); if (r.data) progSave(progMerge(progLoad(), r.data), true); progPush(); }catch{}
     }
   }catch{}
   loadProgress();
 }
+$("signinBtn").onclick = (e)=>{ e.stopPropagation(); const m=$("signinMenu"); const open=m.classList.toggle("hide")===false; $("signinBtn").setAttribute("aria-expanded", open); };
+document.addEventListener("click", (e)=>{ if (!$("signin").contains(e.target)) { $("signinMenu").classList.add("hide"); $("signinBtn").setAttribute("aria-expanded","false"); } });
+document.addEventListener("keydown", (e)=>{ if (e.key==="Escape") $("signinMenu").classList.add("hide"); });
+// ---------- username + password ----------
+let pwMode = "login";
+document.querySelectorAll(".tabs2 button").forEach(b=> b.onclick=(e)=>{
+  e.stopPropagation(); pwMode=b.dataset.m;
+  document.querySelectorAll(".tabs2 button").forEach(x=>x.classList.toggle("on", x===b));
+  const up = pwMode==="signup";
+  $("pwEmail").classList.toggle("hide", !up); $("pwUser").placeholder = up ? "Username" : "Username or email";
+  $("pwPass").autocomplete = up ? "new-password" : "current-password"; $("pwPass").placeholder = up ? "Password (8+ characters)" : "Password";
+  $("pwSubmit").textContent = up ? "Create account" : "Sign in"; $("forgotBtn").classList.toggle("hide", up);
+  $("pwNote").className="pwnote"; $("pwNote").textContent = up ? "Your email is optional. Only the site owner can see it, to help if you forget your password." : "";
+});
+$("signinMenu").addEventListener("click", (e)=> e.stopPropagation());
+$("pwForm").onsubmit = async (e)=>{
+  e.preventDefault();
+  const body = { username:$("pwUser").value.trim(), password:$("pwPass").value };
+  if (pwMode==="signup") body.email = $("pwEmail").value.trim();
+  $("pwSubmit").disabled=true; $("pwNote").className="pwnote"; $("pwNote").textContent="";
+  try{
+    const r = await fetch(pwMode==="signup" ? "/api/account/signup" : "/api/account/login", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(body) });
+    const d = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(d.error || "That didn't work. Try again.");
+    location.href = d.must_change ? "/?signedin=1&newpw=1" : "/?signedin=1";
+  }catch(err){ $("pwNote").className="pwnote err"; $("pwNote").textContent = err.message; }
+  finally{ $("pwSubmit").disabled=false; }
+};
+$("forgotBtn").onclick = ()=>{ $("pwNote").className="pwnote"; $("pwNote").textContent = `Ask the person who runs Clutch to reset it${S.contact ? ` (${S.contact})` : ""}. They'll give you a temporary password to sign in with, then you choose a new one.`; };
+$("pwMenuBtn").onclick = (e)=>{ e.stopPropagation(); $("pwChange").classList.toggle("hide"); };
+$("pwChange").addEventListener("click", (e)=> e.stopPropagation());
+document.addEventListener("click", ()=> $("pwChange").classList.add("hide"));
+$("pwChangeForm").onsubmit = async (e)=>{
+  e.preventDefault();
+  try{
+    const r = await fetch("/api/account/password", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ current:$("pwCur").value, next:$("pwNew").value }) });
+    const d = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(d.error || "That didn't work.");
+    $("pwChangeNote").className="pwnote"; $("pwChangeNote").textContent="Saved. Use your new password next time."; $("pwCur").value=""; $("pwNew").value="";
+    setTimeout(()=>$("pwChange").classList.add("hide"), 1500);
+  }catch(err){ $("pwChangeNote").className="pwnote err"; $("pwChangeNote").textContent=err.message; }
+};
 $("logoutBtn").onclick = async ()=>{ await fetch("/auth/logout",{method:"POST"}); location.href="/"; };
 const qp = new URLSearchParams(location.search);
-if (qp.get("signedin")) { setTimeout(()=>toast(S.user?`Signed in as ${S.user.name}.`:"Signed in."), 700); history.replaceState(null,"",location.pathname); }
-if (qp.get("auth")==="failed") { toast("LinkedIn sign-in didn't finish. Try again, or keep going as a guest."); history.replaceState(null,"",location.pathname); }
+if (qp.get("signedin")) {
+  const needNew = qp.get("newpw");
+  setTimeout(()=>{ toast(S.user?`Signed in as ${S.user.name}.`:"Signed in."); if (needNew){ $("pwChangeTitle").textContent="You used a temporary password. Pick a new one."; $("pwChange").classList.remove("hide"); } }, 700);
+  history.replaceState(null,"",location.pathname);
+}
+if (qp.get("auth")==="failed") { toast("Sign-in didn't finish. Try again, or keep going as a guest."); history.replaceState(null,"",location.pathname); }
 
 // ---------- progress over time ----------
 async function loadProgress(){
   let items=[];
-  if (S.user){ try{ items = (await fetch("/api/history").then(r=>r.json())).items.map(x=>({ at:x.at, role:x.role, overall:x.overall, first:x.first_avg, id:x.report_id })); }catch{} $("progressSub").textContent="Saved to your LinkedIn sign-in."; }
+  renderStats();
+  if (S.user){ try{ items = (await fetch("/api/history").then(r=>r.json())).items.map(x=>({ at:x.at, role:x.role, overall:x.overall, first:x.first_avg, id:x.report_id })); }catch{} $("progressSub").textContent="Saved to your account."; }
   else { items = store.get("clutch_history", []); $("progressSub").textContent="Saved on this device. Sign in to keep it everywhere."; }
-  $("progressBox").classList.toggle("hide", !items.length);
-  if (!items.length) return;
+  $("pastTitle").classList.toggle("hide", !items.length);
+  $("progressBox").classList.toggle("hide", !items.length && !progLoad().answers.length);
+  if (!items.length){ $("progressList").innerHTML=""; return; }
   const best = Math.max(...items.map(x=>x.overall));
   $("progressList").innerHTML = items.slice(0,5).map(x=>`<li><span><b>${esc(x.role||"Interview")}</b><small style="display:block">${new Date(x.at).toLocaleDateString("en-US",{month:"short",day:"numeric"})}${x.first!=null && x.first<x.overall?`, up from ${x.first} on first tries`:""}</small></span><b class="num" style="color:${scoreColor(x.overall)}">${x.overall}</b></li>`).join("") + `<li class="empty">Best so far: <b>${best}</b></li>`;
 }
 loadMe();
+
+// ---------- progress: streak, XP, badges, skill radar ----------
+const localDay = (t=Date.now())=>{ const d=new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const EMPTY_PROG = ()=>({ xp:0, answers:[], days:[], daily:[], roles:[], fulls:0 });
+function progLoad(){ return Object.assign(EMPTY_PROG(), store.get("clutch_progress", {})); }
+let pushTimer=null;
+function progSave(d, noPush){ store.set("clutch_progress", d); if (!noPush) progPush(); }
+function progPush(){ if (!S.user) return; clearTimeout(pushTimer); pushTimer=setTimeout(()=>{ fetch("/api/progress",{ method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify(progLoad()) }).catch(()=>{}); }, 800); }
+function progMerge(a, b){
+  const u = (x,y)=>[...new Set([...(x||[]), ...(y||[])])].sort();
+  const seen = new Set(); const answers = [...(a.answers||[]), ...(b.answers||[])].filter(x=>{ if (seen.has(x.at)) return false; seen.add(x.at); return true; }).sort((x,y)=>x.at-y.at).slice(-60);
+  return { xp:Math.max(a.xp||0, b.xp||0), answers, days:u(a.days,b.days).slice(-120), daily:u(a.daily,b.daily).slice(-120), roles:u(a.roles,b.roles), fulls:Math.max(a.fulls||0, b.fulls||0) };
+}
+function streakOf(days){
+  const set = new Set(days); let n=0; let t = Date.now();
+  if (!set.has(localDay(t))) t -= 86400000;          // a streak stays alive until the end of today
+  while (set.has(localDay(t))) { n++; t -= 86400000; }
+  return n;
+}
+function levelFromProgress(){
+  const a = progLoad().answers.slice(-6);
+  if (a.length < 3) return 2;
+  const m = a.reduce((s,x)=>s+x.score,0)/a.length;
+  return m >= 80 ? 3 : m < 60 ? 1 : 2;
+}
+const BADGES = [
+  ["first", "First answer", d=>d.answers.length>=1],
+  ["full", "Full interview", d=>(d.fulls||0)>=1],
+  ["s3", "3-day streak", d=>streakOf(d.days)>=3],
+  ["s7", "7-day streak", d=>streakOf(d.days)>=7],
+  ["eighty", "80 club", d=>d.answers.some(x=>x.score>=80)],
+  ["comeback", "Comeback (+15)", d=>d.answers.some(x=>(x.delta||0)>=15)],
+  ["safe", "Safety first", d=>d.answers.some(x=>x.safe==="ok")],
+  ["daily5", "5 daily questions", d=>d.daily.length>=5],
+  ["range", "3 healthcare roles", d=>d.roles.filter(r=>r!=="swe").length>=3],
+];
+function recordAnswer(g){
+  const d = progLoad(); const before = BADGES.filter(b=>b[2](d)).map(b=>b[0]);
+  d.answers.push({ at:Date.now(), score:g.score, b:g.breakdown, safe:g.safety ? g.safety.worst : "", delta:g.delta||0 });
+  d.answers = d.answers.slice(-60);
+  d.xp += Math.max(5, Math.round(g.score/5)) + Math.max(0, g.delta||0);
+  const today = localDay(); if (!d.days.includes(today)) d.days.push(today);
+  if (S.plan.daily && !d.daily.includes(S.plan.daily)) { d.daily.push(S.plan.daily); d.xp += 20; }
+  const role = S.plan.key || S.plan.bank || ""; if (role && !d.roles.includes(role)) d.roles.push(role);
+  progSave(d);
+  const got = BADGES.filter(b=>b[2](d) && !before.includes(b[0]));
+  if (got.length) setTimeout(()=>toast(`Badge earned: ${got.map(b=>b[1]).join(", ")}`), 900);
+  renderStats();
+}
+function radarSVG(v){
+  const c=95, R=62, pt=(i,r)=>{ const a=-Math.PI/2 + i*Math.PI/2; return [c+Math.cos(a)*r, c+Math.sin(a)*r]; };
+  const ring = (f)=>[0,1,2,3].map(i=>pt(i,R*f).join(",")).join(" ");
+  const shape = v.map((x,i)=>pt(i, R*Math.max(0.04, x/10)).join(",")).join(" ");
+  const L = [["Clarity",c,16,"middle"],["Structure",c+R+8,c+4,"start"],["Depth",c,c+R+20,"middle"],["Relevance",c-R-8,c+4,"end"]];
+  return `<svg class="radar" width="100%" height="190" viewBox="-60 0 310 190" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Skill averages: clarity ${v[0]}, structure ${v[1]}, depth ${v[2]}, relevance ${v[3]} out of 10">
+    ${[0.25,0.5,0.75,1].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="var(--rule2)" stroke-width="1"/>`).join("")}
+    <polygon points="${shape}" fill="rgba(29,78,216,.18)" stroke="#1d4ed8" stroke-width="2"/>
+    ${L.map(([t,x,y,a],i)=>`<text x="${x}" y="${y}" text-anchor="${a}">${t} ${v[i]}</text>`).join("")}</svg>`;
+}
+const WEAK_TIPS = {
+  clarity:"Clarity is your lowest. Open with your answer in one sentence, then explain.",
+  structure:"Structure is your lowest. Go in order: the situation, what you did, and how it turned out.",
+  depth:"Depth is your lowest. Add one number, tool or specific detail to every answer.",
+  relevance:"Relevance is your lowest. End each answer by tying it back to what this job needs.",
+};
+function renderStats(){
+  const d = progLoad(); const st = streakOf(d.days); const lvl = Math.floor(d.xp/100)+1;
+  const doneToday = d.days.includes(localDay());
+  $("streakLine").innerHTML = st ? `<b>${st}-day streak.</b> ${doneToday ? "You practiced today." : "Practice today to keep it going."}` : "Answer one question a day to start a streak.";
+  if (!d.answers.length) return;
+  $("progressBox").classList.remove("hide");
+  $("pStats").innerHTML = `<div><b class="num">${st}</b><span>day streak</span></div><div><b class="num">${lvl}</b><span>level</span></div><div><b class="num">${d.xp}</b><span>XP</span></div>`;
+  const withB = d.answers.filter(x=>x.b).slice(-20);
+  if (withB.length >= 2){
+    const keys=["clarity","structure","depth","relevance"];
+    const v = keys.map(k=>Math.round(withB.reduce((s,x)=>s+(x.b[k]||0),0)/withB.length*10)/10);
+    $("radarWrap").innerHTML = radarSVG(v);
+    const low = keys[v.indexOf(Math.min(...v))];
+    $("weakLine").textContent = withB.length >= 3 ? WEAK_TIPS[low] : "";
+  }
+  $("badges").innerHTML = BADGES.map(b=>`<span class="badge ${b[2](d)?"got":""}" title="${b[2](d)?"Earned":"Not yet"}">${esc(b[1])}</span>`).join("");
+}
+
+// ---------- question of the day ----------
+try{ const k = store.get("clutch_daily_key", "pharm"); if (k) $("dailyKey").value = k; }catch{}
+$("dailyKey").onchange = ()=> store.set("clutch_daily_key", $("dailyKey").value);
+$("dailyBtn").onclick = async ()=>{
+  if (!S.user) S.myName = ($("name").value.trim() || "Guest");
+  const btn=$("dailyBtn"); btn.disabled=true; const label=btn.textContent; btn.innerHTML='<span class="spinner"></span>Getting today\'s question';
+  try{
+    const d = await api("/api/daily", { key:$("dailyKey").value, date:localDay() });
+    S.plan=d; S.quick=true; S.queue=d.questions.map(q=>({ ...q, mode:"speak", attempt:1 })); S.idx=0; S.results=[]; S.report=null;
+    $("whoCo").textContent = `${d.role}, question of the day`; $("avatar").textContent = d.key==="swe" ? "SE" : d.key.toUpperCase().slice(0,2);
+    show("s-room"); await askQuestion(true);
+  }catch(e){ toast("Couldn't load today's question. "+e.message); }
+  finally{ btn.disabled=false; btn.textContent=label; }
+};
+
+// ---------- real results across everyone ----------
+fetch("/api/stats").then(r=>r.json()).then(s=>{
+  if (!s || s.interviews < 10) return;
+  $("proofStrip").textContent = s.retried >= 5 && s.retried_best > s.retried_first
+    ? `Real results so far: ${s.interviews} practice interviews. On questions people retried, the average went from ${s.retried_first} to ${s.retried_best}.`
+    : `Real results so far: ${s.interviews} practice interviews, with an average score of ${s.best_avg}.`;
+  $("proofStrip").classList.remove("hide");
+}).catch(()=>{});
+
+// ---------- classes ----------
+function renderMyClasses(){
+  const list = store.get("clutch_classes", []);
+  $("myClasses").classList.toggle("hide", !list.length);
+  $("myClasses").innerHTML = list.length ? `<p class="lbl" style="margin:4px 0">Your classes</p>` + list.map(c=>`<a href="/?class=${encodeURIComponent(c.code)}&key=${encodeURIComponent(c.key)}">${esc(c.name)} (${esc(c.code)})</a>`).join("") : "";
+}
+renderMyClasses();
+async function joinClass(code, quiet){
+  code = String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
+  if (code.length !== 6){ toast("Class codes are 6 letters and numbers."); return; }
+  try{
+    const r = await fetch("/api/class/"+code); const c = await r.json();
+    if (!r.ok) throw new Error(c.error || "Class not found.");
+    S.classCode = c.code; S.klass = c;
+    $("classBarText").innerHTML = `You're practicing in <b>${esc(c.name)}</b>${c.org?` with ${esc(c.org)}`:""}. Your scores go to your instructor.`;
+    $("classBar").classList.remove("hide");
+    setTrack(c.track==="tech"?"tech":"healthcare");
+    S.preset = PRESETS[c.preset] ? c.preset : null; renderPresets();
+    $("job").value = c.job || "";
+    history.replaceState(null, "", "/?class="+c.code);
+    if (!quiet) toast(`Joined ${c.name}.`);
+    show("s-setup"); setTimeout(()=>$("classBar").scrollIntoView({behavior:"smooth", block:"center"}), 80);
+  }catch(e){ toast(e.message); }
+}
+$("leaveClass").onclick = ()=>{ S.classCode=null; S.klass=null; $("classBar").classList.add("hide"); history.replaceState(null,"","/"); toast("You left the class."); };
+$("joinForm").onsubmit = (e)=>{ e.preventDefault(); joinClass($("joinCode").value); };
+$("cPreset").onchange = ()=>{ const k=$("cPreset").value; if (PRESETS[k]) $("cJob").value = PRESETS[k].job; else { $("cJob").value=""; $("cJob").focus(); } };
+$("cCancel").onclick = ()=> goHome(false);
+$("cCreateBtn").onclick = async ()=>{
+  const k=$("cPreset").value; const btn=$("cCreateBtn"); btn.disabled=true;
+  try{
+    const r = await api("/api/class", { name:$("cName").value, org:$("cOrg").value, preset:k, track: PRESETS[k]?.track || "healthcare", job:$("cJob").value });
+    const list = store.get("clutch_classes", []); list.unshift({ code:r.code, key:r.teacher_key, name:$("cName").value.trim() }); store.set("clutch_classes", list.slice(0,20)); renderMyClasses();
+    $("madeCode").textContent = r.code; $("madeStudent").value = r.student_url; $("madeTeacher").value = r.teacher_url;
+    $("madeOpen").onclick = ()=> openDash(r.code, r.teacher_key);
+    $("classJoin").classList.add("hide"); $("classCreate").classList.add("hide"); $("classMade").classList.remove("hide");
+  }catch(e){ toast(e.message); }
+  finally{ btn.disabled=false; }
+};
+document.querySelectorAll("[data-copy]").forEach(b=> b.onclick = async ()=>{ const v=$(b.dataset.copy).value; try{ await navigator.clipboard.writeText(v); b.textContent="Copied"; setTimeout(()=>b.textContent="Copy",1500); }catch{ $(b.dataset.copy).select(); } });
+async function openDash(code, key){
+  show("s-class"); $("classJoin").classList.add("hide"); $("classCreate").classList.add("hide"); $("classMade").classList.add("hide"); $("classDash").classList.remove("hide");
+  history.replaceState(null, "", `/?class=${code}&key=${encodeURIComponent(key)}`);
+  $("dashRows").innerHTML = `<tr><td colspan="6" class="muted">Loading</td></tr>`;
+  try{
+    const r = await fetch(`/api/class/${code}/results?key=${encodeURIComponent(key)}`); const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Couldn't load the class.");
+    $("dashOrg").textContent = d.org || "Class dashboard"; $("dashName").textContent = d.name; $("dashTitle").textContent = `Practicing: ${d.title}`;
+    const s = d.summary;
+    $("dashSum").innerHTML = `<div><b class="num">${s.students}</b><span>students</span></div><div><b class="num">${s.sessions}</b><span>interviews</span></div><div><b class="num">${s.first_avg ?? "-"}</b><span>average first score</span></div><div><b class="num" style="color:var(--good)">${s.best_avg ?? "-"}</b><span>average best score</span></div>`;
+    $("dashRows").innerHTML = d.students.length ? d.students.map(x=>`<tr><td><b>${esc(x.student)}</b></td><td class="num">${x.sessions}</td><td class="num">${x.first}</td><td class="num" style="color:${scoreColor(x.best)}">${x.best}</td><td class="num ${x.gain>0?"gain-up":""}">${x.gain>0?"+":""}${x.gain}</td><td class="muted">${new Date(x.last_at).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</td></tr>`).join("")
+      : `<tr><td colspan="6" class="muted">No one has practiced yet. Share the code ${esc(d.code)} or the student link.</td></tr>`;
+    $("dashCode").textContent = `Class code: ${d.code}. Student link: ${location.origin}/?class=${d.code}`;
+    $("dashRefresh").onclick = ()=> openDash(code, key);
+  }catch(e){ $("dashRows").innerHTML = `<tr><td colspan="6">${esc(e.message)}</td></tr>`; }
+}
+{ const cq = qp.get("class"), ck = qp.get("key");
+  if (cq && ck) openDash(cq.toUpperCase(), ck);
+  else if (cq) joinClass(cq, true); }
+
+// ---------- install on a phone or laptop ----------
+let installEvt=null;
+window.addEventListener("beforeinstallprompt", (e)=>{ e.preventDefault(); installEvt=e; $("installRow").classList.remove("hide"); });
+$("installBtn").onclick = async ()=>{ if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(()=>{}); installEvt=null; $("installRow").classList.add("hide"); };
+if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone){ $("installRow").innerHTML = "On iPhone: tap Share, then Add to Home Screen."; $("installRow").classList.remove("hide"); }
+if ("serviceWorker" in navigator) window.addEventListener("load", ()=> navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+renderStats();
+
+// ---------- just feedback (no numbers) ----------
+function applyScores(){ const hide = store.get("clutch_noscores", false); document.body.classList.toggle("noscores", !!hide); document.querySelectorAll("#scoreSeg button").forEach(b=>b.classList.toggle("on", (b.dataset.s==="hide")===!!hide)); }
+document.querySelectorAll("#scoreSeg button").forEach(b=> b.onclick=()=>{ store.set("clutch_noscores", b.dataset.s==="hide"); applyScores(); });
+applyScores();
+
+// ---------- resume an unfinished interview ----------
+function saveActive(){
+  if (S.quick || !S.plan) return;
+  const results = S.results.map(r=>({ q:r.q, type:r.type, mode:r.mode, score:r.score, breakdown:r.breakdown, verdict:r.verdict, fixes:r.fixes, analysis:r.analysis }));
+  store.set("clutch_active", { at:Date.now(), plan:S.plan, queue:S.queue.map(q=>({ ...q })), idx:S.idx, results });
+}
+function clearActive(){ try{ localStorage.removeItem("clutch_active"); }catch{} $("resumeBar").classList.add("hide"); }
+function checkActive(){
+  const a = store.get("clutch_active", null);
+  if (!a || Date.now()-a.at > 36*3600*1000 || !a.results?.length || a.results.length >= a.queue.length) { if (a) clearActive(); return; }
+  $("resumeText").textContent = `You have an unfinished ${a.plan.role} interview (${a.results.length} of ${a.queue.filter(q=>!q.followup&&!q.retry).length} answered).`;
+  $("resumeBar").classList.remove("hide");
+  $("resumeBtn").onclick = async ()=>{
+    S.plan=a.plan; S.queue=a.queue; S.results=a.results; S.quick=false; S.report=null;
+    S.idx = Math.min(a.idx+1, a.queue.length-1);
+    const done = new Set(a.results.map(r=>r.q));
+    while (S.idx < S.queue.length-1 && done.has(S.queue[S.idx].q) && !S.queue[S.idx].retry) S.idx++;
+    $("whoCo").textContent = S.plan.company!=="Unknown" ? S.plan.company : S.plan.role;
+    $("resumeBar").classList.add("hide"); show("s-room");
+    if (done.has(S.queue[S.idx].q)) { toast("All questions are answered. Getting your report."); return finish(); }
+    await askQuestion(false);
+  };
+  $("discardBtn").onclick = clearActive;
+}
+checkActive();
+
+// ---------- instructors page ----------
+function openClassPage(){
+  $("classJoin").classList.remove("hide"); $("classCreate").classList.remove("hide"); $("classMade").classList.add("hide"); $("classDash").classList.add("hide");
+  $("cPreset").innerHTML = Object.entries(PRESETS).map(([k,p])=>`<option value="${k}">${esc(p.label)}</option>`).join("") + `<option value="">Custom posting</option>`;
+  if (!$("cJob").value) { $("cPreset").value = "pharm"; $("cJob").value = PRESETS.pharm.job; }
+  renderMyClasses(); show("s-class");
+}
+$("haveCode").onclick = (e)=>{ e.preventDefault(); openClassPage(); setTimeout(()=>$("joinCode").focus(), 200); };
+if (location.hash==="#instructors") openClassPage();
+if (location.hash==="#how") show("s-info");
+
+// ---------- delete my data ----------
+$("deleteBtn").onclick = async ()=>{
+  if (!confirm("Delete your Clutch data? This can't be undone.")) return;
+  let server=false;
+  try{ const r = await fetch("/api/delete-me",{ method:"POST" }).then(r=>r.json()); server = !!r.server; }catch{}
+  try{ for (const k of Object.keys(localStorage)) if (k.startsWith("clutch_")) localStorage.removeItem(k); }catch{}
+  toast(server ? "Deleted your account data and everything in this browser." : "Deleted everything saved in this browser.");
+  setTimeout(()=> location.href="/", 1500);
+};
+renderStories();
+
+// ---------- owner-only accounts page: /?admin=1 ----------
+async function loadAdmin(){
+  const key = sessionStorage.getItem("clutch_admin") || "";
+  if (!key) return;
+  $("adminRows").innerHTML = `<tr><td colspan="6" class="muted">Loading</td></tr>`;
+  try{
+    const r = await fetch("/api/admin/accounts", { headers:{ "x-admin-key": key } }); const d = await r.json();
+    if (!r.ok) { sessionStorage.removeItem("clutch_admin"); throw new Error(d.error || "Couldn't open accounts."); }
+    const day = (t)=> t ? new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "";
+    $("adminRows").innerHTML = d.accounts.length ? d.accounts.map(a=>`<tr><td><b>${esc(a.username)}</b></td><td>${esc(a.email||"")}</td><td class="muted">${day(a.created_at)}</td><td class="muted">${day(a.last_login)}</td><td class="muted">${(a.locked_until||0)>Date.now()?"Locked for now":a.must_change?"Using temporary password":"Active"}</td><td><button class="ghost" data-reset="${esc(a.id)}" data-name="${esc(a.username)}">Reset password</button></td></tr>`).join("")
+      : `<tr><td colspan="6" class="muted">No accounts yet.</td></tr>`;
+    document.querySelectorAll("[data-reset]").forEach(b=> b.onclick = async ()=>{
+      if (!confirm(`Reset the password for ${b.dataset.name}? Their old password stops working.`)) return;
+      const r = await fetch("/api/admin/reset", { method:"POST", headers:{ "content-type":"application/json", "x-admin-key": key }, body: JSON.stringify({ id:b.dataset.reset }) });
+      const d = await r.json();
+      $("adminTemp").innerHTML = r.ok ? `<div class="tempbox">Temporary password for <b>${esc(d.username)}</b>: <code>${esc(d.temp_password)}</code><br>Give it to them privately. When they sign in with it, Clutch asks them to choose a new one.</div>` : `<p class="pwnote err">${esc(d.error||"Reset failed.")}</p>`;
+      loadAdmin();
+    });
+  }catch(err){ $("adminRows").innerHTML = `<tr><td colspan="6">${esc(err.message)}</td></tr>`; }
+}
+$("adminForm").onsubmit = (e)=>{ e.preventDefault(); sessionStorage.setItem("clutch_admin", $("adminKey").value); $("adminKey").value=""; loadAdmin(); };
+if (qp.get("admin")==="1") { show("s-admin"); loadAdmin(); }
 </script>
 </body>
 </html>

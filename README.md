@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo.png" alt="Clutch" width="640"></p>
 
-<p align="center"><b><a href="https://clutch.clutchkobi.workers.dev">Try it live</a></b> · Built at Tech League Champion Round, Georgia State University · Best Use of Cloudflare</p>
+<p align="center"><b><a href="https://clutch.clutchkobi.workers.dev">Try it live</a></b> · Started at Tech League Champion Round, Georgia State University · In active development</p>
 
 # Clutch: interview coaching that doesn't depend on who you know
 
@@ -9,6 +9,26 @@ Clutch is a free mock interviewer you talk to. It asks the questions your employ
 First-generation students do internships at lower rates than their peers (50% vs 66%, Handshake data). Most interview tools also ignore healthcare. Clutch's pharmacy technician track is written by hand by a registered pharmacy technician, and a rule-based check flags privacy slips and answers outside a technician's scope.
 
 **Try it in 60 seconds:** open the site, press **Try a 60-second interview**, and answer one question out loud.
+
+## Where this came from
+
+I built the first version of Clutch in one day for the **Tech League Champion Round** hackathon at Georgia State University (December 4, 2026), competing for Best Use of Cloudflare. It didn't place, and the feedback was fair: it looked like a lot of other AI interview tools.
+
+So I kept going. Since the hackathon I've rebuilt most of it around the people it's actually for: students without a career coach, and healthcare job seekers that most interview tools ignore. Hand-written questions and safety rules for pharmacy technicians, CNAs, medical assistants and nurses; retries that show real improvement; class codes for instructors; fairer grading; and a design that stays inside Cloudflare's free plan.
+
+It's a work in progress. Issues and ideas are welcome.
+
+## Changes since the hackathon
+
+- Hand-written healthcare questions for 4 roles, each with its own rule-based safety check
+- Retry any question and see the score change; reports compare first tries with best tries
+- Feedback quotes your exact words (made-up quotes are removed by the server), and you can ask follow-up questions about it
+- Realistic grading for entry-level candidates, never lowered for accent or misheard words
+- Question of the day, streaks, badges and a skill chart
+- Class codes and a dashboard for instructors and career centers
+- Spanish interviews, resume match, a phone-installable app
+- Accounts (username and password, Google, LinkedIn), a privacy page and Delete my data
+- Daily AI budget tracking so the free plan never just breaks
 
 ## Screenshots
 
@@ -53,26 +73,75 @@ Check it at `/api/health`. You want `"db":"d1"`. If D1 gives you trouble, the KV
 - **Feedback you can check.** Each score quotes the exact words from your answer that drove it. Quotes that don't appear in your answer are thrown out by the server, so the feedback can't invent what you said.
 - **Real healthcare depth.** The pharmacy technician sample uses a hand-written bank of 10 questions organized by PTCB exam area: sig translation, refill-too-soon rejects, prior auth, C-II count discrepancies, look-alike/sound-alike drugs (hydroxyzine vs hydralazine), tenfold dosing errors, HIPAA callers and scope of practice.
 - **Patient safety check (rule-based, not AI).** Flags patient names or birth dates, a technician giving clinical advice or changing a dose, guessing, and missing escalation to the pharmacist. A flagged answer is capped at 70, whatever the AI said.
-- **Sign in with LinkedIn** (optional). Your name and photo come from LinkedIn, and your interview history follows you across devices. Guests can use everything without an account.
+- **Sign in with LinkedIn, Google or Microsoft** (optional). Your name comes from your account, and your interview history follows you across devices. Guests can use everything without an account.
+- **Four healthcare roles with hand-written questions:** pharmacy technician, nursing assistant (CNA), medical assistant and new-grad RN. Each has its own safety rules (who to escalate to, what's outside that role's scope).
+- **Question of the day** with streaks, XP, badges, a skill chart and your weakest area. Synced across devices when signed in.
+- **Adaptive difficulty.** Questions get harder when your recent scores are high and easier when they're low.
+- **Resume vs posting.** A keyword match score counted directly (not AI), missing terms, and rewrites that only reuse facts already on your resume.
+- **"Why you might be passed over"** on every report. A patient safety flag always comes first.
+- **Interviews in Spanish:** questions, feedback and the interviewer's voice.
+- **Class codes for instructors and career centers.** Students practice the same role; the instructor's private dashboard shows first score, best score and change per student.
+- **Real results on the home page** (average first try vs after retries), shown once there are at least 10 interviews.
+- **Installable on phones** as an app, with no app store.
 - **Tech and Healthcare tracks**, with presets, resume upload, and Speak or Type per question.
 - **Follow-up questions** based on something specific you said.
 - **Shareable report card** at `/r/<id>` with a QR code (scores and plan only, no audio or transcripts).
 - **AI Gateway** for analytics, with automatic fallback to direct Workers AI calls.
+- **Realistic grading** calibrated for entry-level candidates, never lowered for accent, grammar or misheard words. You can fix the transcript before scoring ("Did we hear you right?").
+- **Ask about your feedback:** up to 3 follow-up questions per answer, grounded in what you said.
+- **Self-rating** before the score, **"Just feedback" mode** that hides every number, and a **story bank** for your best answers.
+- **Never loses work:** an unfinished interview can be resumed, and the report still comes back if the AI is down.
+- **Next steps from your weakest answers** plus hand-picked free resources (PTCB, ISMP, HHS HIPAA, CDC, IHI SBAR), every link checked.
+- **Privacy page and Delete my data.**
 
-## Turn on Sign in with LinkedIn
+## Staying inside the free plan
 
-1. Go to https://www.linkedin.com/developers/apps and create an app. LinkedIn asks you to link a Company Page; you can make a simple one for Clutch.
-2. On the app's **Products** tab, add **Sign In with LinkedIn using OpenID Connect**.
-3. On the **Auth** tab, add this redirect URL: `https://clutch.clutchkobi.workers.dev/auth/linkedin/callback`
-4. Copy the Client ID and Client Secret, then run:
-   ```bash
-   npx wrangler secret put LINKEDIN_CLIENT_ID
-   npx wrangler secret put LINKEDIN_CLIENT_SECRET
-   npx wrangler secret put SESSION_SECRET    # any long random string
-   ```
-5. Redeploy. The **Continue with LinkedIn** button shows up only when all three secrets are set.
+Workers AI's free plan includes 10,000 neurons a day (resets at midnight UTC). Clutch keeps a running count:
+- The voice uses MeloTTS (almost free), and the audio for hand-written questions is saved and reused.
+- Report wording, translation and "ask about your feedback" use the small Llama 3.1 8B fp8-fast model. Grading uses Llama 3.3 70B.
+- At 75% of the day's budget everything moves to the small model; at 85% the browser's own voice takes over; at 100% people see when it resets.
 
-Clutch asks only for `openid profile` (name and photo). Indeed and Handshake don't offer a public sign-in for apps like this, so LinkedIn is the one supported.
+Roughly: a full spoken interview costs about 1,000 neurons and a Question of the day about 200. On Workers Paid ($5/month) set `AI_UNLIMITED = "1"` to turn the limits off, and `VOICE = "aura"` for the Deepgram voice.
+
+## Turn on username and password accounts
+
+Accounts work as soon as `SESSION_SECRET` is set (step 3 of sign-in setup below). Passwords are stored only as salted PBKDF2 hashes, so nobody can read them, including you.
+
+To open the owner-only accounts page:
+
+```bash
+npx wrangler secret put ADMIN_KEY          # any long random string; keep it private
+npx wrangler secret put SUPPORT_CONTACT    # optional: shown on "Forgot password?", e.g. an email address
+```
+
+Then go to `https://clutch.clutchkobi.workers.dev/?admin=1` and enter the key. You'll see usernames and emails, and you can reset a password to a temporary one. The person signs in with it and Clutch asks them to choose a new password.
+
+## Turn on sign-in (LinkedIn, Google, Microsoft)
+
+Sign-in is optional. Each button appears only after its keys are set. All three ask only for `openid profile` (name and photo).
+
+First, once: `npx wrangler secret put SESSION_SECRET` (paste any long random string).
+
+**Google** (console.cloud.google.com)
+1. Create a project. Go to **APIs & Services > OAuth consent screen**, choose **External**, fill in the app name and your email.
+2. Go to **Credentials > Create credentials > OAuth client ID > Web application**.
+3. Authorized redirect URI: `https://clutch.clutchkobi.workers.dev/auth/google/callback`
+4. `npx wrangler secret put GOOGLE_CLIENT_ID` and `npx wrangler secret put GOOGLE_CLIENT_SECRET`
+5. Back on the consent screen, press **Publish app** so anyone can sign in, not just test users.
+
+**Microsoft** (portal.azure.com > Microsoft Entra ID > App registrations)
+1. **New registration**. Account types: **any organizational directory and personal Microsoft accounts**.
+2. Redirect URI: **Web**, `https://clutch.clutchkobi.workers.dev/auth/microsoft/callback`
+3. **Certificates & secrets > New client secret**. Copy the **Value** (not the Secret ID).
+4. `npx wrangler secret put MICROSOFT_CLIENT_ID` (the Application (client) ID) and `npx wrangler secret put MICROSOFT_CLIENT_SECRET`
+
+**LinkedIn** (linkedin.com/developers/apps)
+1. **Create app**. It asks you to link a Company Page; make a simple one for Clutch.
+2. **Products** tab: add **Sign In with LinkedIn using OpenID Connect**.
+3. **Auth** tab: add redirect URL `https://clutch.clutchkobi.workers.dev/auth/linkedin/callback`
+4. `npx wrangler secret put LINKEDIN_CLIENT_ID` and `npx wrangler secret put LINKEDIN_CLIENT_SECRET`
+
+Secrets take effect right away, no redeploy needed. Indeed and Handshake don't offer a public sign-in for apps like this.
 
 ## Fair play and safety
 - **Scores can't be forged.** Each interview gets a server-side session. Every grade is stored in D1 as it happens, and the report and leaderboard use only those stored scores. Whatever the browser sends is ignored.

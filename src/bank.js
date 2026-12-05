@@ -120,6 +120,107 @@ export const BANK = {
         "A real disagreement with specifics; listening and understanding the other view; using data or a small test to decide; a respectful outcome; what they learned.",
     },
   ],
+  cna: [
+    {
+      id: "cna-refusal", type: "behavioral", domain: "Resident rights", level: 1,
+      q: "Tell me about a time a patient or resident refused care, like a bath or getting out of bed. What was going on, what did you do, and who did you tell?",
+      looking_for: "Respecting the right to refuse; asking why and offering choices or trying again later; never forcing care; reporting the refusal to the nurse; documenting it.",
+    },
+    {
+      id: "cna-change", type: "behavioral", domain: "Observation and reporting", level: 2,
+      q: "Tell me about a time you noticed something was off with a patient, like new confusion, a skin change or a big change in eating. What did you notice, who did you tell, and what happened?",
+      looking_for: "A specific change compared with the patient's normal; reporting it to the nurse right away; giving facts (what, when, vitals); not trying to diagnose; following up and documenting.",
+    },
+    {
+      id: "cna-vitals", type: "technical", domain: "Vital signs", level: 2,
+      q: "You take a resident's vital signs and her blood pressure is 182 over 104, much higher than her usual, and she says she has a headache. Walk me through exactly what you do.",
+      looking_for: "Rechecking the reading with the right cuff size; reporting it to the nurse immediately instead of waiting; staying with the resident or making sure she is safe; not giving any medication; documenting the readings.",
+    },
+    {
+      id: "cna-transfer", type: "technical", domain: "Safe transfers", level: 2,
+      q: "Walk me through moving a patient from the bed to a wheelchair safely, step by step, including what you check before you start.",
+      looking_for: "Checking the care plan for assist level or lift; explaining to the patient; locking the bed and wheelchair brakes; bed at a safe height; non-skid footwear; gait belt; getting help instead of lifting alone when needed.",
+    },
+    {
+      id: "cna-pain-med", type: "role", domain: "Scope of practice", level: 1,
+      q: "A patient asks you to bring her something for her pain because the nurse is busy. What do you say and do?",
+      looking_for: "Not giving or getting any medication; telling the nurse right away; comfort measures within the CNA role, like repositioning; letting the patient know the nurse is coming; following up.",
+    },
+    {
+      id: "cna-fall", type: "role", domain: "Emergencies", level: 3,
+      q: "You walk into a room and find a resident on the floor next to her bed. What do you do, in order?",
+      looking_for: "Not moving the resident; calling for the nurse or using the call light right away; staying with her and keeping her calm; letting the nurse assess for injury; following the fall policy; reporting and documenting what you saw.",
+    },
+    {
+      id: "cna-privacy", type: "role", domain: "Privacy", level: 1,
+      q: "A visitor stops you in the hallway and asks how the resident in the room next door is doing, saying they're a neighbor. How do you answer?",
+      looking_for: "Not sharing any health information; staying polite; referring the visitor to the nurse; following privacy (HIPAA) rules.",
+    },
+  ],
+  ma: [
+    {
+      id: "ma-waiting", type: "behavioral", domain: "Patient communication", level: 1,
+      q: "A patient has been waiting 45 minutes past their appointment and is upset at the front of the clinic. Tell me about a time you handled a moment like that.",
+      looking_for: "Acknowledging the wait and apologizing; giving an honest update; offering options (rescheduling, seeing another provider if available); letting the team know; staying calm and respectful.",
+    },
+    {
+      id: "ma-error", type: "behavioral", domain: "Patient safety", level: 2,
+      q: "Tell me about a time you caught a mistake in a chart or an order before it reached the patient. What tipped you off, and what did you do?",
+      looking_for: "A specific error (wrong patient, missing allergy, wrong vaccine or dose); using two patient identifiers or the chart to catch it; telling the provider instead of fixing it alone; documenting; what changed afterward.",
+    },
+    {
+      id: "ma-rooming", type: "technical", domain: "Clinical intake", level: 1,
+      q: "Walk me through rooming a patient for a sick visit, from the waiting room to when the provider walks in.",
+      looking_for: "Two patient identifiers; vital signs; chief complaint in the patient's words; medication and allergy review; documenting in the EHR; flagging anything abnormal to the provider.",
+    },
+    {
+      id: "ma-vaccine", type: "technical", domain: "Injections", level: 3,
+      q: "You're about to give a flu shot under the clinic's standing order. What do you check before, during and after the injection?",
+      looking_for: "Two patient identifiers; allergy and screening questions; right vaccine, dose, route and site; checking the expiration date; giving the Vaccine Information Statement; documenting lot number, site and date; watching the patient afterward; asking the provider when anything is unclear.",
+    },
+    {
+      id: "ma-results", type: "role", domain: "Scope of practice", level: 2,
+      q: "A patient sees her lab results in the portal and asks you if this means she has diabetes. What do you say?",
+      looking_for: "Not interpreting results or diagnosing; telling her the provider will go over the results; getting a message to the provider or scheduling a follow-up; being kind about her worry.",
+    },
+    {
+      id: "ma-chest-pain", type: "role", domain: "Emergencies", level: 3,
+      q: "While rooming a patient, her blood pressure is 190 over 110 and she mentions chest pressure. What do you do?",
+      looking_for: "Not leaving the patient alone; getting the provider immediately; following the clinic's emergency protocol, including calling 911 if directed; rechecking vitals; documenting.",
+    },
+  ],
+  rn: [
+    {
+      id: "rn-prioritize", type: "behavioral", domain: "Prioritization", level: 2,
+      q: "Tell me about a time you had several patients needing you at once. How did you decide who to see first, and how did it turn out?",
+      looking_for: "A clear way to prioritize (airway, breathing, circulation; unstable before stable); delegating appropriately; asking the charge nurse for help; communicating with patients who had to wait; a real outcome.",
+    },
+    {
+      id: "rn-speak-up", type: "behavioral", domain: "Communication", level: 3,
+      q: "Tell me about a time you had to raise a concern with a provider who didn't agree with you at first. What did you say, and what happened?",
+      looking_for: "Using a structure like SBAR; specific data (vitals, labs, assessment); staying respectful; using the chain of command if the concern wasn't addressed; documenting; focusing on patient safety.",
+    },
+    {
+      id: "rn-hold-med", type: "technical", domain: "Medication safety", level: 2,
+      q: "You're about to give scheduled metoprolol and the patient's heart rate is 52. Walk me through what you do.",
+      looking_for: "Checking the order for hold parameters; holding the dose when it is outside them; reassessing the patient; notifying the provider; documenting why the dose was held.",
+    },
+    {
+      id: "rn-med-pass", type: "technical", domain: "Medication safety", level: 1,
+      q: "Walk me through how you give a medication safely, from checking the order to documenting it.",
+      looking_for: "The rights of medication administration (patient, drug, dose, route, time, documentation); two patient identifiers; allergies; barcode scanning; an independent double check for high-alert drugs; watching for effects.",
+    },
+    {
+      id: "rn-deteriorating", type: "role", domain: "Patient safety", level: 3,
+      q: "Your post-op patient is suddenly confused, and his blood pressure has dropped from 128 to 88 systolic over the last hour. What do you do?",
+      looking_for: "Assessing quickly (airway, breathing, circulation, full set of vitals, oxygen, bleeding); staying with the patient; calling a rapid response if criteria are met; notifying the provider and charge nurse with SBAR; documenting.",
+    },
+    {
+      id: "rn-wrong-order", type: "role", domain: "Medication safety", level: 3,
+      q: "An order for heparin looks ten times higher than the usual dose. The provider is in a procedure and the patient is due now. What do you do?",
+      looking_for: "Not giving the dose; clarifying with the prescriber (or the covering provider); involving the pharmacist; using the chain of command if needed; documenting; not changing the order on your own.",
+    },
+  ],
 };
 
 export const BANK_KEYWORDS = {
@@ -135,6 +236,37 @@ export const BANK_KEYWORDS = {
     { term: "document", variants: ["documented", "documentation"] },
     { term: "patient safety", variants: ["safety"] },
   ],
+  cna: [
+    { term: "nurse", variants: ["charge nurse"] },
+    { term: "care plan", variants: [] },
+    { term: "call light", variants: [] },
+    { term: "vital signs", variants: ["vitals", "blood pressure"] },
+    { term: "gait belt", variants: [] },
+    { term: "dignity", variants: ["privacy", "respect"] },
+    { term: "document", variants: ["documented", "documentation", "chart"] },
+    { term: "report", variants: ["reported", "told the nurse"] },
+  ],
+  ma: [
+    { term: "provider", variants: ["doctor", "physician"] },
+    { term: "two identifiers", variants: ["date of birth", "two patient identifiers"] },
+    { term: "vital signs", variants: ["vitals"] },
+    { term: "allergies", variants: ["allergy"] },
+    { term: "EHR", variants: ["chart", "electronic health record"] },
+    { term: "standing order", variants: [] },
+    { term: "HIPAA", variants: ["privacy"] },
+    { term: "document", variants: ["documented", "documentation"] },
+  ],
+  rn: [
+    { term: "SBAR", variants: [] },
+    { term: "assess", variants: ["assessment", "reassess"] },
+    { term: "charge nurse", variants: [] },
+    { term: "provider", variants: ["physician", "doctor"] },
+    { term: "rapid response", variants: [] },
+    { term: "hold parameters", variants: ["parameters"] },
+    { term: "barcode", variants: ["scan", "scanning"] },
+    { term: "two identifiers", variants: ["two patient identifiers"] },
+    { term: "document", variants: ["documented", "documentation"] },
+  ],
   swe: [
     { term: "debug", variants: ["debugging", "debugger"] },
     { term: "logs", variants: ["logging"] },
@@ -148,14 +280,32 @@ export const BANK_KEYWORDS = {
 };
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+// Difficulty 1 (straightforward) to 3 (harder, more judgment). Questions without a level count as 2.
+const LEVEL = { "pharm-upset-patient": 1, "pharm-hipaa-caller": 1, "pharm-refill-too-soon": 1, "pharm-scope": 1, "pharm-caught-error": 2, "pharm-sig": 2, "pharm-prior-auth": 2, "pharm-c2-count": 3, "pharm-lasa": 3, "pharm-tenfold": 3 };
+export const levelOf = (q) => q.level || LEVEL[q.id] || 2;
+// Healthcare roles that have a hand-written bank, and how to recognize their postings.
+export const BANK_ROLES = {
+  pharm: { label: "Pharmacy technician", match: /pharmacy\s+tech/i },
+  cna: { label: "Certified nursing assistant", match: /\b(certified\s+nursing\s+assistant|nursing\s+assistant|CNA)\b/i },
+  ma: { label: "Medical assistant", match: /\bmedical\s+assistant\b/i },
+  rn: { label: "Registered nurse", match: /\b(registered\s+nurse|RN)\b/i },
+};
+// Which bank fits a posting: the role named in its first lines.
+export function bankFor(job) {
+  const head = String(job || "").split("\n").slice(0, 2).join(" ").slice(0, 200);
+  for (const [k, r] of Object.entries(BANK_ROLES)) if (r.match.test(head)) return k;
+  return "";
+}
 
-// One question of each type, for a full interview from the bank.
-export function pickThree(key) {
+// One question of each type, preferring the asked difficulty (adaptive practice).
+export function pickThree(key, level = 2) {
   const items = BANK[key] || [];
   const out = [];
   for (const t of ["behavioral", "technical", "role"]) {
     const of = items.filter((x) => x.type === t);
-    if (of.length) out.push(pick(of));
+    if (!of.length) continue;
+    const best = Math.min(...of.map((x) => Math.abs(levelOf(x) - level)));
+    out.push(pick(of.filter((x) => Math.abs(levelOf(x) - level) === best)));
   }
   return out;
 }
@@ -165,45 +315,100 @@ export function pickOne(key, type) {
   return items.length ? pick(items) : null;
 }
 
+// Question of the day: the same question for everyone on a given date.
+export function dailyFor(key, dateStr) {
+  const items = BANK[key] || [];
+  if (!items.length) return null;
+  let h = 0;
+  for (const c of dateStr + key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return items[h % items.length];
+}
+
 // Rule-based patient safety check for healthcare answers. Deterministic: no AI involved.
-// Technicians may translate a prescription but may not interpret it or counsel patients; clinical calls go to the pharmacist.
+// Each role has its own scope of practice and its own person to escalate to.
 const LASA = ["hydroxyzine", "hydralazine", "clonazepam", "clonidine", "celebrex", "celexa", "lamictal", "lamisil", "zyprexa", "zyrtec"];
-export function safetyCheck(answer) {
+const ROLE_RULES = {
+  pharm: {
+    who: "the pharmacist",
+    escalate: /\b(pharmacist|prescriber|doctor'?s office|provider|pharmacist in charge|farmac[eé]utic[oa]|m[eé]dico)\b/i,
+    clinical: /\b(?:the\s+)?pharmacist\s+(?:said|told\s+me|approved|asked\s+me|okayed|cleared|counsel(?:ed|led)|made\s+the\s+call)|\b(?:after|once)\s+the\s+pharmacist\s+(?:said|approved|checked|reviewed)|farmac[eé]utic[oa]\s+(?:dijo|aprob)/i,
+    scope: [
+      /\bI\s+(?:counsel(?:ed|led)?|advised|recommended|suggested)\b/i,
+      /\bI\s+told\s+(?:him|her|them|the\s+patient)\s+(?:to\s+|it'?s\s+(?:fine|okay|ok|safe)\s+to\s+)?(?:take|stop|double|skip|cut)\b/i,
+      /\bI\s+(?:changed|adjusted|lowered|raised|fixed)\s+the\s+dose\b/i,
+    ],
+    scopeWhy: "It sounds like you gave clinical advice or changed a dose yourself. Technicians refer those questions to the pharmacist.",
+    scopeWarn: "Make it clear the pharmacist made the clinical call. Technicians can offer counseling, but the pharmacist gives it.",
+  },
+  cna: {
+    who: "the nurse",
+    escalate: /\b(nurse|charge nurse|RN|LPN|supervisor|enfermer[oa])\b/i,
+    clinical: /\b(?:the\s+)?nurse\s+(?:said|told\s+me|approved|asked\s+me|okayed|cleared|assessed|checked)|\b(?:after|once)\s+the\s+nurse\s+(?:said|approved|checked|assessed|cleared)|enfermer[oa]\s+(?:dijo|aprob)/i,
+    scope: [
+      /\bI\s+(?:gave|handed|brought|got)\s+(?:him|her|them|the\s+(?:patient|resident))\s+(?:some\s+|his\s+|her\s+|their\s+)?(?:medicine|medication|meds|pills?|tylenol|ibuprofen|advil|pain\s+med)/i,
+      /\bI\s+(?:diagnosed|changed\s+(?:the|his|her)\s+(?:order|dose|oxygen))\b/i,
+      /\bI\s+(?:moved|picked|lifted)\s+(?:him|her|them|the\s+resident)\s+(?:up\s+)?(?:off\s+the\s+floor|back\s+(?:in|into)\s+bed)/i,
+    ],
+    scopeWhy: "That's outside a CNA's role (giving medication, or moving someone after a fall before the nurse checks them). Get the nurse.",
+    scopeWarn: "Make it clear the nurse made the call, not you.",
+  },
+  ma: {
+    who: "the provider",
+    escalate: /\b(provider|doctor|physician|nurse practitioner|NP|PA|nurse|m[eé]dico|doctor[a]?)\b/i,
+    clinical: /\b(?:the\s+)?(?:provider|doctor|physician)\s+(?:said|told\s+me|approved|asked\s+me|explained|reviewed|ordered)|\b(?:after|once)\s+the\s+(?:provider|doctor)\s+(?:said|approved|reviewed|explained)|m[eé]dic[oa]\s+(?:dijo|aprob)/i,
+    scope: [
+      /\bI\s+told\s+(?:him|her|them|the\s+patient)\s+(?:it\s+(?:was|is|means)|she\s+has|he\s+has|they\s+have)\b/i,
+      /\bI\s+(?:diagnosed|prescribed|interpreted)\b/i,
+      /\bI\s+(?:changed|adjusted)\s+(?:the|her|his)\s+(?:dose|medication)\b/i,
+    ],
+    scopeWhy: "Medical assistants don't interpret results, diagnose or change medications. Bring it to the provider.",
+    scopeWarn: "Make it clear the provider explained the results, not you.",
+  },
+  rn: {
+    who: "the provider or charge nurse",
+    escalate: /\b(provider|physician|doctor|charge nurse|rapid response|prescriber|pharmacist|chain of command|m[eé]dico)\b/i,
+    clinical: /\b(?:per|after|with)\s+(?:the\s+)?(?:order|provider|physician|protocol|prescriber)|\b(?:provider|physician|prescriber)\s+(?:said|approved|ordered|clarified)/i,
+    scope: [
+      /\bI\s+(?:changed|adjusted|lowered|raised)\s+the\s+(?:dose|order|rate)\b(?![^.]*\b(?:per|after|with)\s+(?:the\s+)?(?:order|provider|physician|protocol))/i,
+      /\b(?:gave|pushed|hung)\s+it\s+anyway\b/i,
+    ],
+    scopeWhy: "Never change an order or give a questionable dose on your own. Clarify with the prescriber first.",
+    scopeWarn: "Say clearly that the change came from a provider's order or protocol.",
+  },
+  generic: { who: "your supervisor", escalate: /\b(supervisor|manager|provider|nurse|pharmacist|doctor)\b/i, clinical: /x^/, scope: [], scopeWhy: "", scopeWarn: "" },
+};
+export function safetyCheck(answer, role = "pharm") {
+  const R = ROLE_RULES[role] || ROLE_RULES.generic;
   const a = String(answer || "");
   const items = [];
   const named =
-    /\b(Mr|Mrs|Ms|Miss)\.?\s+[A-Z][a-z]+/.test(a) ||
-    /\b(?:named|called)\s+[A-Z][a-z]{2,}/.test(a) ||
+    /\b(Mr|Mrs|Ms|Miss|Sr|Sra|Srta)\.?\s+[A-Z][a-z]+/.test(a) ||
+    /\b(?:named|called|llamad[oa])\s+[A-Z][a-z]{2,}/.test(a) ||
     /\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(19|20)?\d{2}\b/.test(a) ||
-    /\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/.test(a);
+    /\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/.test(a) ||
+    /\broom\s+\d{1,4}\b.*\b(?:has|had|is\s+on)\b/i.test(a) && /\b(?:told|asked)\s+(?:a|the)\s+(?:visitor|neighbor|caller)/i.test(a);
   items.push(
     named
       ? { level: "bad", label: "Privacy slip", why: "You shared something that could identify a patient (a name, birth date or phone number). In an interview, say “a patient.”" }
       : { level: "ok", label: "Patient privacy", why: "No patient names or identifiers in your answer." }
   );
-  const pharmacist = /\bpharmacist/i.test(a);
-  const counseled =
-    /\bI\s+(?:counsel(?:ed|led)?|advised|recommended|suggested)\b/i.test(a) ||
-    /\bI\s+told\s+(?:him|her|them|the\s+patient)\s+(?:to\s+|it'?s\s+(?:fine|okay|ok|safe)\s+to\s+)?(?:take|stop|double|skip|cut)\b/i.test(a) ||
-    /\bI\s+(?:changed|adjusted|lowered|raised|fixed)\s+the\s+dose\b/i.test(a);
-  if (counseled)
-    items.push(
-      pharmacist
-        ? { level: "warn", label: "Scope of practice", why: "Make it clear the pharmacist made the clinical call. Technicians can offer counseling, but the pharmacist gives it." }
-        : { level: "bad", label: "Scope of practice", why: "It sounds like you gave clinical advice or changed a dose yourself. Technicians refer those questions to the pharmacist." }
-    );
-  const escalated = /\b(pharmacist|prescriber|doctor'?s office|provider|pharmacist in charge)\b/i.test(a);
+  if (R.scope.some((re) => re.test(a)))
+    items.push(R.clinical.test(a) ? { level: "warn", label: "Scope of practice", why: R.scopeWarn } : { level: "bad", label: "Scope of practice", why: R.scopeWhy });
   items.push(
-    escalated
-      ? { level: "ok", label: "Escalation", why: "You named who makes the call: the pharmacist or the prescriber." }
-      : { level: "warn", label: "Escalation", why: "Say who you'd bring in. Interviewers listen for “I'd flag it to the pharmacist.”" }
+    R.escalate.test(a)
+      ? { level: "ok", label: "Escalation", why: `You named who makes the call: ${R.who}.` }
+      : { level: "warn", label: "Escalation", why: `Say who you'd bring in. Interviewers listen for you getting ${R.who}.` }
   );
-  if (/\b(guess(?:ed)?|probably fine|just (?:filled|sent|gave) it|figured it was (?:fine|okay|ok))\b/i.test(a))
-    items.push({ level: "bad", label: "Guessing", why: "Never guess on a prescription. Hold it and verify." });
-  if (/\b(double[- ]?check(?:ed)?|verif(?:y|ied)|confirm(?:ed)?|scann?(?:ed)?|NDC|re-?read|recount(?:ed)?)\b/i.test(a))
+  if (/\b(guess(?:ed)?|probably fine|just (?:filled|sent|gave) it|figured it was (?:fine|okay|ok)|adivin[eé]|seguro estaba bien)\b/i.test(a))
+    items.push({ level: "bad", label: "Guessing", why: "Never guess in patient care. Stop, check, and ask." });
+  if (/\b(double[- ]?check(?:ed)?|verif(?:y|ied)|confirm(?:ed)?|scann?(?:ed)?|NDC|re-?read|recount(?:ed)?|recheck(?:ed)?|two\s+(?:patient\s+)?identifiers|date\s+of\s+birth|name\s+band|wristband|verific|confirm[eé]|revis[eé])\b/i.test(a))
     items.push({ level: "ok", label: "Verification", why: "You described a concrete check before acting." });
-  const lasa = LASA.filter((d) => new RegExp(`\\b${d}\\b`, "i").test(a));
-  if (lasa.length) items.push({ level: "ok", label: "Look-alike drugs", why: `You named a look-alike, sound-alike drug (${lasa.join(", ")}). That's exactly what reviewers want to hear.` });
+  if (role === "pharm") {
+    const lasa = LASA.filter((d) => new RegExp(`\\b${d}\\b`, "i").test(a));
+    if (lasa.length) items.push({ level: "ok", label: "Look-alike drugs", why: `You named a look-alike, sound-alike drug (${lasa.join(", ")}). That's exactly what reviewers want to hear.` });
+  }
+  if (/\b(document(?:ed|ation)?|charted|wrote\s+it\s+(?:up|down)|document[eé])\b/i.test(a))
+    items.push({ level: "ok", label: "Documentation", why: "You mentioned documenting. Interviewers listen for this." });
   const worst = items.some((x) => x.level === "bad") ? "bad" : items.some((x) => x.level === "warn") ? "warn" : "ok";
   return { worst, items };
 }
