@@ -10,10 +10,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&text=Clutch&display=swap" rel="stylesheet" />
 <link rel="manifest" href="/manifest.webmanifest" />
-<meta name="theme-color" content="#e4e8f3" />
+<meta name="theme-color" content="#0e6156" />
 <link rel="apple-touch-icon" href="/icons/icon-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131b2e'/%3E%3Cpath d='M20.6 11.2A6.6 6.6 0 1 0 20.6 20.8' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round'/%3E%3Crect x='21.6' y='22.6' width='6' height='2.4' rx='1' fill='%237fa3ff'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131b2e'/%3E%3Cpath d='M20.6 11.2A6.6 6.6 0 1 0 20.6 20.8' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round'/%3E%3Crect x='21.6' y='22.6' width='6' height='2.4' rx='1' fill='%2361c3a8'/%3E%3C/svg%3E" />
 <style>
   :root{
     --canvas:#f4f6f9; --paper:#ffffff; --ink:#131b2e; --ink2:#38425a; --muted:#677189; --rule:#e1e5ec; --rule2:#cfd5df;
@@ -414,31 +414,31 @@
   footer .in{max-width:1180px;margin:0 auto;padding:22px 24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
   /* ===== v13 look: light glass (A) with serif headlines (C) ===== */
   :root{
-    --canvas:#f3f5fa; --ink:#19191d; --ink2:#3b3b47; --muted:#62627a; --rule:#e6e8ef; --rule2:#d3d7e2;
-    --blue:#1c46ea; --blue-ink:#1536b8; --blue-weak:#eaf0ff; --blue-hi:#3d8bf0;
-    --good:#0e6156; --good-weak:#e3f1ec;
+    --canvas:#f1f4f3; --ink:#19191d; --ink2:#3b3b47; --muted:#62627a; --rule:#e6e8ef; --rule2:#d3d7e2;
+    --blue:#0e6156; --blue-ink:#094a42; --blue-weak:#e3f1ec; --blue-hi:#0e6156;
+    --good:#0f7b4d; --good-weak:#e8f5ee; --tint:#e3f1ec;
     --r:16px;
     --font:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --serif:"Instrument Serif", Georgia, "Times New Roman", serif;
   }
-  html,body{background:#f3f5fa}
-  body{background:linear-gradient(180deg,#e4e8f3 0,#eef1f8 420px,#f6f7fb 900px) no-repeat,#f6f7fb;font-size:16px}
+  html,body{background:#f5f7f6}
+  body{font-size:16px}
   h1,h2,h3,h4{letter-spacing:-.02em}
 
   /* buttons */
-  .btn{border:0;border-radius:10px;padding:11px 18px;font-weight:500;background:radial-gradient(120% 150% at 50% 0%,var(--blue-hi) 0%,var(--blue) 100%);box-shadow:0 8px 22px -10px var(--blue),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(0,0,0,.1)}
-  .btn:hover{background:radial-gradient(120% 150% at 50% 0%,#4f97f3 0%,#2550f0 100%)}
-  .btn.big{padding:15px 26px;font-size:17px;border-radius:12px}
-  .ghost{border:0;border-radius:10px;background:#fff;box-shadow:0 0 0 1px rgba(25,25,29,.1),0 1px 2px rgba(25,25,29,.06);font-weight:500}
-  .ghost:hover{box-shadow:0 0 0 1px rgba(25,25,29,.28),0 1px 2px rgba(25,25,29,.06)}
-  .ghost.big{padding:15px 24px;font-size:17px;border-radius:12px}
+  .btn{border:0;border-radius:999px;padding:11px 20px;font-weight:600;background:var(--blue);box-shadow:none}
+  .btn:hover{background:var(--blue-ink)}
+  .btn.big{padding:15px 28px;font-size:17px}
+  .ghost{border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--rule2);font-weight:500}
+  .ghost:hover{box-shadow:inset 0 0 0 1px var(--ink2)}
+  .ghost.big{padding:15px 26px;font-size:17px}
   .link{color:var(--blue)}
 
   /* nav: frosted glass */
-  .nav{background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid rgba(25,25,29,.07)}
+  .nav{background:rgba(255,255,255,.85);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid rgba(25,25,29,.07)}
   .nav-links a{font-weight:500}
-  .voice{border:0;border-radius:10px;box-shadow:0 0 0 1px rgba(25,25,29,.1)}
-  .menu-btn{display:none;width:44px;height:44px;border:0;border-radius:10px;background:#fff;box-shadow:0 0 0 1px rgba(25,25,29,.1);color:var(--ink);align-items:center;justify-content:center}
+  .voice{border:0;border-radius:999px;box-shadow:inset 0 0 0 1px var(--rule2)}
+  .menu-btn{display:none;width:44px;height:44px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--rule2);color:var(--ink);align-items:center;justify-content:center}
   .cf{border:0;box-shadow:0 0 0 1px rgba(25,25,29,.08)}
 
   /* panels: soft cards instead of hard borders */
@@ -449,29 +449,28 @@
   .preset{border-radius:12px}
   .rounds,.ins,.safety,details.better,.why-ask,.resume-box,.notice,.file,.drop{border-radius:12px}
 
-  /* hero */
-  .hero{max-width:860px;margin:36px auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px}
-  .hero-pill{display:inline-flex;align-items:center;gap:10px;padding:4px 14px 4px 4px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(25,25,29,.07),0 1px 2px rgba(25,25,29,.06);font-size:14px;color:var(--ink2)}
-  .hero-pill b{background:var(--blue);color:#fff;font-weight:600;font-size:12px;padding:4px 10px;border-radius:999px}
-  .hero h1{font-family:var(--serif);font-weight:400;font-size:72px;line-height:1;letter-spacing:-.015em;max-width:15ch;color:var(--ink)}
-  .hero-sub{font-size:19px;line-height:1.55;color:#55556a;max-width:620px}
-  .hero .hero-cta{justify-content:center;margin-top:6px}
-  .hero .hero-note{font-size:14px;color:var(--muted);max-width:560px}
-  .hero .proof,.hero .notice{width:100%;max-width:640px;text-align:left}
+  /* hero: text left, report card right */
+  .hero-split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:28px}
+  .hero{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+  .hero h1{font-family:var(--serif);font-weight:400;font-size:72px;line-height:.98;letter-spacing:-.015em;color:var(--ink)}
+  .hero-sub{font-size:19px;line-height:1.55;color:#4a5551;max-width:34em}
+  .hero .hero-cta{margin-top:4px}
+  .hero .hero-note{font-size:14px;color:var(--muted);max-width:34em}
+  .hero .proof,.hero .notice{width:100%;margin-top:0}
 
-  /* product preview (illustration) */
-  .preview{max-width:1000px;margin:52px auto 0;padding:34px;border-radius:24px;background:linear-gradient(135deg,#bfd3f7 0%,#8fb0ee 48%,#d9e4f8 100%);box-shadow:0 40px 80px -46px rgba(30,60,140,.55)}
-  .preview-win{display:flex;flex-wrap:wrap;border-radius:16px;overflow:hidden;background:rgba(18,20,28,.82);color:#edeef3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);text-align:left}
-  .pv-main{flex:999 1 420px;min-width:0;padding:28px;display:flex;flex-direction:column;gap:18px}
-  .pv-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#a4a7b8}
-  .pv-live{display:inline-flex;align-items:center;gap:6px} .pv-live i{width:8px;height:8px;border-radius:50%;background:#f26d6d}
-  .pv-q{font-size:22px;line-height:1.4;font-weight:500;color:#fff}
-  .pv-wave{display:flex;align-items:flex-end;gap:4px;height:40px} .pv-wave i{width:5px;border-radius:3px;background:#7fa8ff}
-  .pv-a{font-size:15px;line-height:1.6;color:#c4c7d6}
-  .pv-side{flex:1 1 260px;padding:28px;background:rgba(255,255,255,.06);border-left:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:12px}
-  .pv-score{display:flex;align-items:baseline;gap:8px} .pv-score b{font-size:44px;font-weight:600;color:#fff;line-height:1} .pv-score span{font-size:14px;color:#a4a7b8}
-  .pv-good,.pv-add{font-size:14px;line-height:1.5;padding:11px 13px;border-radius:10px}
-  .pv-good{background:rgba(94,214,150,.15);color:#bdf0d3} .pv-add{background:rgba(255,196,102,.15);color:#ffe0ae}
+  /* report card illustration */
+  .preview{margin:0;padding:32px;border-radius:24px;background:var(--tint)}
+  .pv-card{background:#fff;border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 50px -30px rgba(14,60,52,.45),0 0 0 1px rgba(22,32,29,.05)}
+  .pv-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .pv-q{font-family:var(--serif);font-size:27px;line-height:1.2;color:var(--ink)}
+  .pv-row{display:flex;align-items:center;gap:16px;padding-top:14px;border-top:1px solid var(--rule)}
+  .pv-ring{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) 0 86%,var(--rule) 86% 100%)}
+  .pv-ring b{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--ink)}
+  .pv-checks{display:flex;flex-direction:column;gap:6px;font-size:14px;flex:1}
+  .pv-checks span{display:flex;justify-content:space-between;gap:10px} .pv-checks em{font-style:normal;font-weight:600;color:var(--blue)} .pv-checks em.chk{color:#9a5b00}
+  .pv-better{font-size:14px;line-height:1.55;padding:12px 14px;border-radius:12px;background:var(--tint);color:#16201d}
+  .pv-better b{display:block;font-size:13px;color:var(--blue);margin-bottom:2px}
+  @media(max-width:960px){.hero-split{grid-template-columns:1fr;gap:36px}}
 
   #s-setup > .grid{margin-top:64px}
   .why{margin-top:0}
@@ -508,15 +507,15 @@
     .voice{padding:0 10px;height:44px;font-size:13px}
     .signin .ghost{height:44px;padding:0 14px}
     .wrap{padding:20px 16px 64px}
-    .hero{margin-top:18px;gap:16px}
-    .hero h1{font-size:46px}
+    .hero-split{margin-top:12px}
+    .hero{gap:16px}
+    .hero h1{font-size:48px}
     .hero-sub{font-size:17px}
     .hero .hero-cta{flex-direction:column;align-items:stretch;width:100%}
     .hero .hero-cta .btn,.hero .hero-cta .ghost{justify-content:center}
-    .preview{margin-top:36px;padding:12px;border-radius:18px}
-    .pv-main,.pv-side{padding:18px}
-    .pv-side{border-left:0;border-top:1px solid rgba(255,255,255,.1)}
-    .pv-q{font-size:18px}
+    .preview{padding:14px;border-radius:18px}
+    .pv-card{padding:18px}
+    .pv-q{font-size:23px}
     #s-setup > .grid{margin-top:40px}
     .why h2{font-size:26px}
     .build-title{font-size:28px;margin-top:32px}
@@ -608,35 +607,31 @@
 
   <!-- 1. SETUP -->
   <section id="s-setup">
-    <div class="hero">
-      <span class="hero-pill"><b>New</b>Practice in English or Spanish</span>
-      <h1>Say it out loud before the interview that counts</h1>
-      <p class="hero-sub">Clutch asks you real interview questions for pharmacy tech, CNA, medical assistant, nurse and software roles, listens to your answers, and tells you exactly what to fix. Free.</p>
-      <div class="hero-cta">
+    <div class="hero-split">
+      <div class="hero">
+        <h1>Say it out loud before the interview that counts</h1>
+        <p class="hero-sub">Clutch asks you real interview questions for pharmacy tech, CNA, medical assistant, nurse and software roles, listens to your answers, and tells you exactly what to fix. Free.</p>
+        <div class="hero-cta">
         <button class="btn big" id="quickBtn">Try a 60-second interview</button>
         <a class="ghost big" href="#build" id="buildLink">Build a full interview</a>
+        </div>
+        <p class="hero-note">One spoken pharmacy technician question. Allow the microphone when your browser asks. <button class="link" id="quickTech">Try a software question instead</button></p>
+        <p class="proof hide" id="proofStrip"></p>
+        <div class="notice hide" id="resumeBar"><span id="resumeText"></span><span class="acts"><button class="btn" id="resumeBtn">Resume</button><button class="ghost" id="discardBtn">Discard</button></span></div>
+        <div class="notice hide" id="limitBar"><span id="limitText"></span></div>
       </div>
-      <p class="hero-note">One spoken pharmacy technician question. Allow your microphone when the browser asks. <button class="link" id="quickTech">Try a software question instead</button></p>
-      <p class="proof hide" id="proofStrip"></p>
-      <div class="notice hide" id="resumeBar"><span id="resumeText"></span><span class="acts"><button class="btn" id="resumeBtn">Resume</button><button class="ghost" id="discardBtn">Discard</button></span></div>
-      <div class="notice hide" id="limitBar"><span id="limitText"></span></div>
-    </div>
-
-    <figure class="preview" aria-label="Example: Clutch asks a pharmacy technician question, listens, and scores the answer">
-      <div class="preview-win">
-        <div class="pv-main">
-          <div class="pv-top"><span>Pharmacy technician, question 2 of 3</span><span class="pv-live"><i></i>Listening 0:41</span></div>
+      <figure class="preview" aria-label="Example report card: a pharmacy technician question with a score of 86 and feedback">
+        <div class="pv-card">
+          <div class="pv-top"><span>Pharmacy technician</span><span>Question 2 of 3</span></div>
           <p class="pv-q">A patient picking up warfarin asks if it's fine to take ibuprofen for back pain. What do you do?</p>
-          <div class="pv-wave" aria-hidden="true"><i style="height:14px"></i><i style="height:28px"></i><i style="height:38px"></i><i style="height:22px"></i><i style="height:32px"></i><i style="height:12px"></i><i style="height:26px"></i><i style="height:36px"></i><i style="height:18px"></i><i style="height:10px"></i></div>
-          <p class="pv-a">"I wouldn't recommend anything myself. I'd tell them it can raise bleeding risk with warfarin, and get the pharmacist to talk with them before they take it."</p>
+          <div class="pv-row">
+            <span class="pv-ring" aria-hidden="true"><b>86</b></span>
+            <div class="pv-checks"><span>Patient safety first <em>Yes</em></span><span>Sent it to the pharmacist <em>Yes</em></span><span>Stayed in your role <em class="chk">Check</em></span></div>
+          </div>
+          <p class="pv-better"><b>Make it stronger</b>Say why: ibuprofen can raise bleeding risk with warfarin. Then hand it to the pharmacist.</p>
         </div>
-        <div class="pv-side">
-          <div class="pv-score"><b>86</b><span>answer score</span></div>
-          <p class="pv-good">Good: you sent the clinical question to the pharmacist.</p>
-          <p class="pv-add">Add: suggest they check with their prescriber too.</p>
-        </div>
-      </div>
-    </figure>
+      </figure>
+    </div>
 
     <div class="grid">
       <div>
@@ -832,7 +827,7 @@
           <div class="scorehead">
             <div class="ringWrap scorebits">
               <svg width="112" height="112"><circle cx="56" cy="56" r="48" stroke="#e1e5ec" stroke-width="8" fill="none"/>
-                <circle id="ring" cx="56" cy="56" r="48" stroke="#1c46ea" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302" style="transition:stroke-dashoffset 1s ease"/></svg>
+                <circle id="ring" cx="56" cy="56" r="48" stroke="#0e6156" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302" style="transition:stroke-dashoffset 1s ease"/></svg>
               <div class="val"><div><b class="num" id="scoreNum">0</b><small>out of 100</small></div></div>
             </div>
             <div id="deltaWrap" class="hide scorebits"><span class="delta" id="delta"></span></div>
@@ -875,7 +870,7 @@
           <div class="rep-head">
             <div class="ringWrap">
               <svg width="112" height="112"><circle cx="56" cy="56" r="48" stroke="#e1e5ec" stroke-width="8" fill="none"/>
-                <circle id="ring2" cx="56" cy="56" r="48" stroke="#1c46ea" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302" style="transition:stroke-dashoffset 1.2s ease"/></svg>
+                <circle id="ring2" cx="56" cy="56" r="48" stroke="#0e6156" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302" style="transition:stroke-dashoffset 1.2s ease"/></svg>
               <div class="val"><div><b class="num" id="overallNum">0</b><small>overall</small></div></div>
             </div>
             <div style="flex:1;min-width:240px">
@@ -1864,7 +1859,7 @@ function radarSVG(v){
   const L = [["Clarity",c,16,"middle"],["Structure",c+R+8,c+4,"start"],["Depth",c,c+R+20,"middle"],["Relevance",c-R-8,c+4,"end"]];
   return `<svg class="radar" width="100%" height="190" viewBox="-60 0 310 190" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Skill averages: clarity ${v[0]}, structure ${v[1]}, depth ${v[2]}, relevance ${v[3]} out of 10">
     ${[0.25,0.5,0.75,1].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="var(--rule2)" stroke-width="1"/>`).join("")}
-    <polygon points="${shape}" fill="rgba(28,70,234,.16)" stroke="#1c46ea" stroke-width="2"/>
+    <polygon points="${shape}" fill="rgba(14,97,86,.16)" stroke="#0e6156" stroke-width="2"/>
     ${L.map(([t,x,y,a],i)=>`<text x="${x}" y="${y}" text-anchor="${a}">${t} ${v[i]}</text>`).join("")}</svg>`;
 }
 const WEAK_TIPS = {
