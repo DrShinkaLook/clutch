@@ -101,6 +101,8 @@ export default {
       if (p === "/api/account/password" && req.method === "POST") return await changePassword(req, env);
       if (p === "/api/admin/accounts") return await adminAccounts(req, env);
       if (p === "/api/admin/reset" && req.method === "POST") return await adminReset(req, env);
+      if (p === "/api/admin/board") return await adminBoard(req, env);
+      if (p === "/api/admin/board/remove" && req.method === "POST") return await adminBoardRemove(req, env);
       if (p === "/api/delete-me" && req.method === "POST") return await deleteMe(req, env);
       if (p === "/api/budget") return json({ used: Math.round(await usageNow(env)), limit: limitsOn(env) ? DAILY_NEURONS : null });
       if (p === "/api/class" && req.method === "POST") return await classCreate(req, env, url);
@@ -148,6 +150,22 @@ function withSecurityHeaders(res) {
   r.headers.set("referrer-policy", "strict-origin-when-cross-origin");
   r.headers.set("permissions-policy", "microphone=(self), camera=(), geolocation=()");
   r.headers.set("strict-transport-security", "max-age=31536000");
+  if ((r.headers.get("content-type") || "").includes("text/html"))
+    r.headers.set("content-security-policy", [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https:",
+      "media-src 'self' blob:",
+      "connect-src 'self'",
+      "worker-src 'self'",
+      "manifest-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join("; "));
   return r;
 }
 const clip = (s, n) => String(s ?? "").slice(0, n);
@@ -1435,6 +1453,19 @@ async function adminReset(req, env) {
   const n = await hashPassword(temp);
   await db.prepare("UPDATE accounts SET pw_hash = ?, salt = ?, failed = 0, locked_until = 0, must_change = 1, pw_changed = ? WHERE id = ?").bind(n.hash, n.salt, Date.now(), a.id).run();
   return json({ ok: true, username: a.username, temp_password: temp });
+}
+
+async function adminBoard(req, env) {
+  if (!(await isAdmin(req, env))) return json({ error: "Wrong admin key." }, 403);
+  if (!env.DB) return json({ entries: [] });
+  const { results } = await (await d1(env)).prepare("SELECT id, name, score, role, track, at FROM scores ORDER BY score DESC, at ASC LIMIT 100").all();
+  return json({ entries: results || [] });
+}
+async function adminBoardRemove(req, env) {
+  if (!(await isAdmin(req, env))) return json({ error: "Wrong admin key." }, 403);
+  const { id = 0 } = await req.json().catch(() => ({}));
+  await (await d1(env)).prepare("DELETE FROM scores WHERE id = ?").bind(Number(id) || 0).run();
+  return json({ ok: true });
 }
 
 function logout() {
