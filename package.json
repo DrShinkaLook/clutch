@@ -1,5 +1,8 @@
 {
-  "devDependencies": {
-    "wrangler": "^4.171.0"
+  "name": "clutch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
   }
 }

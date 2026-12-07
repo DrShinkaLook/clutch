@@ -29,5 +29,10 @@ database_id = "b28aa622-2214-4c05-bf2f-b4c7fa40ce32"
 [vars]
 AI_GATEWAY_ID = "clutch"
 
+# Daily cleanup at 04:17 UTC: deletes saved answers older than 2 days and report cards older than 6 months.
+# Cron Triggers are free.
+[triggers]
+crons = ["17 4 * * *"]
+
 [observability]
 enabled = true

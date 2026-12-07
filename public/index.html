@@ -491,6 +491,8 @@
   .badge.got{border-color:transparent}
 
   footer{background:transparent;border-top:1px solid rgba(25,25,29,.07)}
+  .fullname{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);min-height:44px;cursor:pointer}
+  .fullname input{width:18px;height:18px;accent-color:var(--blue)}
 
   /* ===== phones and small tablets ===== */
   @media(max-width:860px){
@@ -548,6 +550,7 @@
     .share{flex-wrap:wrap}
     footer .in{padding:20px 16px}
     .signin-menu,.acct-menu{position:fixed;top:72px;left:14px;right:14px;width:auto}
+    .rep-actions .fullname{flex:1 1 100%;justify-content:center}
   }
 </style>
 </head>
@@ -641,7 +644,7 @@
             <div class="stat-big"><b>50% vs 66%</b><p>First-generation students do internships at lower rates than their peers.</p><a href="https://www.higheredtoday.org/2025/03/03/the-changing-landscape-of-internships-in-higher-education/" target="_blank" rel="noopener">Handshake data, via ACE Higher Ed Today</a></div>
             <div class="stat-big"><b>25%</b><p>of reported medication errors involve look-alike, sound-alike drug names. Healthcare interviews test for this.</p><a href="https://patientsafety.pa.gov/ADVISORIES/Pages/200412_07.aspx" target="_blank" rel="noopener">Pennsylvania Patient Safety Advisory</a></div>
           </div>
-          <p class="founder">Built by Kobi Dao, a Georgia State CS student and registered pharmacy technician. Most interview tools ignore healthcare, so Clutch's pharmacy questions are written by hand around the areas of the PTCB certification exam, and a rule-based check flags privacy slips and answers outside a technician's scope.</p>
+          <p class="founder">Built by Kobi Dao, a Georgia State CS student and registered pharmacy technician. Most interview tools ignore healthcare, so Clutch's pharmacy questions are written by hand and aligned to the four content areas of the PTCE (the national pharmacy technician exam), and a rule-based check flags privacy slips and answers outside a technician's scope.</p>
         </section>
 
         <h2 class="build-title" id="build">Build an interview from a real job posting</h2>
@@ -881,6 +884,7 @@
           </div>
           <div class="rep-actions">
             <button class="btn scorebits" id="postBtn">Post to leaderboard</button>
+            <label class="fullname scorebits" title="Off: the leaderboard shows your first name and last initial"><input type="checkbox" id="postFull" /> Show my full name</label>
             <button class="ghost" id="copyBtn">Copy share link</button>
             <a class="ghost" id="openShare" target="_blank" rel="noopener">Open report card</a>
             <button class="ghost" id="againBtn">Practice again</button>
@@ -995,34 +999,41 @@
       <h2>Free, with a daily limit</h2>
       <p>Clutch runs on Cloudflare's free plan, which includes a fixed amount of AI each day. When it runs out, Clutch tells you when it resets. Your progress is always saved.</p>
       <h2 id="privacy">Privacy</h2>
+      <p class="muted small">Last updated December 7, 2026. Questions or requests: <span class="contactLine"><a href="https://github.com/DrShinkaLook/clutch/issues" target="_blank" rel="noopener">github.com/DrShinkaLook/clutch/issues</a></span>.</p>
       <ul>
         <li><b>Audio:</b> turned into text, then thrown away. Never stored.</li>
-        <li><b>Your answers:</b> kept with the interview for 2 days so you can ask about your feedback, then deleted. They never appear on a report card.</li>
+        <li><b>Your answers:</b> kept with the interview for 2 days so you can ask about your feedback, then deleted by a daily cleanup. They never appear on a report card.</li>
         <li><b>Resume:</b> read once to write your questions. Never stored.</li>
-        <li><b>Report cards:</b> scores, questions and next steps, with the name you choose. Anyone with the link can see one. Deleted after 6 months.</li>
-        <li><b>Leaderboard:</b> only if you press Post, with the name you choose.</li>
-        <li><b>Google or LinkedIn sign-in:</b> your name and photo, plus your history and progress. No email address.</li>
+        <li><b>AI logs:</b> Clutch tells Cloudflare's AI Gateway not to keep the text of AI requests, so your answers and resume aren't saved in logs. Clutch never uses your answers to train AI models.</li>
+        <li><b>Report cards:</b> scores, questions and next steps. They show your first name and last initial unless you choose to show your full name. Anyone with the link can see one. Deleted after 6 months.</li>
+        <li><b>Leaderboard:</b> only if you press Post. It shows your first name and last initial (like "Kobi D.") unless you tick "Show my full name". Class interviews are never posted publicly. Entries are removed after 6 months.</li>
+        <li><b>Sign in with Google, LinkedIn or Microsoft</b> (when turned on): your name and photo, plus your history and progress. No email address.</li>
         <li><b>Username account:</b> your username, your email if you add one, and your password stored only in scrambled (hashed) form that no one can read, including the site owner. The owner can see usernames and emails, and can reset a forgotten password.</li>
-        <li><b>Classes:</b> if you join one, your name and scores go to that instructor.</li>
+        <li><b>Classes:</b> if you join one, the name you enter and your scores go to that instructor. They aren't shown publicly.</li>
         <li><b>This device:</b> your streak, badges, stories and past interviews are saved in this browser.</li>
-        <li><b>Who processes it:</b> Clutch runs on Cloudflare, including the AI models (Workers AI). Fonts load from Google Fonts, which sees your IP address like any website you visit.</li>
+        <li><b>Services that handle your data:</b> Cloudflare (hosting, database, AI models, AI Gateway and the bot check) and Google Fonts (which sees your IP address when fonts load, like any website). No one else.</li>
         <li><b>No ads, no selling data,</b> and no tracking cookies. Cookies only keep you signed in and remember that you passed the bot check.</li>
-        <li><b>Bot check:</b> Cloudflare Turnstile confirms you're a person before an interview starts. It doesn't track you for ads.</li>
+        <li><b>Bot check</b> (when turned on): Cloudflare Turnstile confirms you're a person before an interview starts. It doesn't track you for ads.</li>
       </ul>
       <h2 id="terms">Terms of use</h2>
+      <p class="muted small">Last updated December 7, 2026.</p>
       <ul>
         <li><b>Practice only.</b> Clutch is a free practice tool, provided as is. It can't promise you a job or an interview result.</li>
+        <li><b>Not for hiring or admission decisions.</b> Clutch scores are practice feedback. Employers, schools and anyone else may not use them to hire, screen, rank, grade or admit people.</li>
         <li><b>AI can be wrong.</b> Scores and feedback are generated by AI and fixed rules. Treat them as coaching, not as career, legal or medical advice.</li>
         <li><b>Healthcare questions are for interview practice.</b> On the job, always follow your employer's policies, your state's laws, and your pharmacist, nurse or provider.</li>
-        <li><b>Keep real people out of it.</b> Don't include real patient information or anyone else's private details in your answers.</li>
+        <li><b>No endorsement.</b> Pharmacy questions are aligned to the PTCE content outline. Clutch isn't affiliated with or endorsed by PTCB, ISMP, any state board or any employer named in a sample job posting.</li>
+        <li><b>Keep real people out of it.</b> Don't include real patient information or anyone else's private details in your answers. Change names and details.</li>
         <li><b>Accounts are for people 13 and older.</b> Keep your password private. Accounts used to abuse the site may be removed.</li>
         <li><b>Play fair.</b> Don't try to break, overload or trick the site or the grader. Offensive names are replaced and may be removed from the leaderboard.</li>
         <li><b>Your answers stay yours.</b> You let Clutch process them to give you feedback. Report cards you share can be seen by anyone with the link.</li>
         <li><b>The code and content</b> (including the hand-written questions) are © 2026 Kobi Dao. All rights reserved.</li>
         <li>These terms may change as Clutch grows. The latest version is always on this page.</li>
       </ul>
+      <h2 id="accessibility">Accessibility</h2>
+      <p>Clutch aims to meet WCAG 2.1 AA. Every question is shown as text on screen, every answer can be typed instead of spoken, and the whole site works with a keyboard. If something gets in your way, tell us at <span class="contactLine"><a href="https://github.com/DrShinkaLook/clutch/issues" target="_blank" rel="noopener">github.com/DrShinkaLook/clutch/issues</a></span> and we'll fix it.</p>
       <h2>Delete my data</h2>
-      <p>This deletes everything saved in this browser. If you're signed in, it also deletes your account, history, progress, class results and report cards from Clutch's database.</p>
+      <p>This deletes everything saved in this browser, plus the interviews and report cards this browser made. If you're signed in, it also deletes your account, history, progress and class results from Clutch's database.</p>
       <div style="margin-top:14px"><button class="ghost" id="deleteBtn">Delete my data</button></div>
     </div>
   </section>
@@ -1138,6 +1149,7 @@ async function api(path, body){
   logMeta(d._meta);
   if (d.limit) { showLimit(d.reset_at); throw new Error(limitText(d.reset_at)); }
   if (!r.ok || d.error) throw new Error(d.error || ("Request failed ("+r.status+")"));
+  if (d.session_id && /^\/api\/(plan|quick|daily)$/.test(path)){ const l=store.get("clutch_sessions", []); if (!l.includes(d.session_id)){ l.unshift(d.session_id); store.set("clutch_sessions", l.slice(0,40)); } }
   return d;
 }
 const scoreColor = (s)=> s>=80 ? "var(--good)" : s>=55 ? "var(--mid)" : "var(--bad)";
@@ -1525,7 +1537,7 @@ $("submitBtn").onclick = async ()=>{
   $("submitBtn").disabled=true; setStatus("Scoring your answer","think");
   $("sttNote").innerHTML='<span class="spinner"></span>Scoring your answer';
   try{
-    const g = await api("/api/grade", { question:q.q, looking_for:q.looking_for, answer:$("answer").value, role:S.plan.role, skills:S.plan.skills, track:S.plan.track, is_followup:!!q.followup, prev_answer:q.prev||"", session_id:S.plan.session_id, mode:q.mode||"speak",
+    const g = await api("/api/grade", { question:q.q, answer:$("answer").value, session_id:S.plan.session_id, mode:q.mode||"speak",
       delivery: analysis.wpm ? { wpm:analysis.wpm, fillers_per_100:analysis.per100, seconds:analysis.seconds } : null });
     S.lastAnswer = $("answer").value;
     S.results.push({ q:q.q, type:q.followup?"follow-up":q.type, mode:q.mode||"speak", analysis, ...g });
@@ -1661,7 +1673,7 @@ async function finish(){
 $("postBtn").onclick = async ()=>{
   if (!S.report) return; $("postBtn").disabled=true;
   try{
-    const d = await api("/api/leaderboard", { share_id:S.report.id });
+    const d = await api("/api/leaderboard", { share_id:S.report.id, show_full:$("postFull").checked });
     renderBoard($("board2"), d.board); renderBoard($("board"), d.board);
     $("rankMsg").innerHTML = `You're number <b>${d.rank}</b> on the leaderboard.`;
     $("postBtn").textContent="Posted to leaderboard";
@@ -1704,6 +1716,7 @@ async function loadMe(){
     document.querySelectorAll("#signinMenu .prov").forEach(a=>a.classList.toggle("hide", !prov[a.dataset.p]));
     const anyProv = Object.values(prov).some(Boolean);
     S.contact = d.contact || ""; S.turnstileKey = d.turnstile || "";
+    document.querySelectorAll(".contactLine").forEach(el=>{ el.innerHTML = S.contact ? (/@/.test(S.contact) ? `<a href="mailto:${esc(S.contact)}">${esc(S.contact)}</a>` : esc(S.contact)) : `<a href="https://github.com/DrShinkaLook/clutch/issues" target="_blank" rel="noopener">github.com/DrShinkaLook/clutch/issues</a>`; });
     $("pwBox").classList.toggle("hide", !d.accounts); $("orLine").classList.toggle("hide", !(d.accounts && anyProv));
     $("signin").classList.toggle("hide", !!d.user || !(anyProv || d.accounts));
     $("pwMenuBtn").classList.toggle("hide", !(d.user && d.user.via==="password"));
@@ -1953,10 +1966,11 @@ $("cCreateBtn").onclick = async ()=>{
 document.querySelectorAll("[data-copy]").forEach(b=> b.onclick = async ()=>{ const v=$(b.dataset.copy).value; try{ await navigator.clipboard.writeText(v); b.textContent="Copied"; setTimeout(()=>b.textContent="Copy",1500); }catch{ $(b.dataset.copy).select(); } });
 async function openDash(code, key){
   show("s-class"); $("classJoin").classList.add("hide"); $("classCreate").classList.add("hide"); $("classMade").classList.add("hide"); $("classDash").classList.remove("hide");
-  history.replaceState(null, "", `/?class=${code}&key=${encodeURIComponent(key)}`);
+  history.replaceState(null, "", `/?class=${code}&view=teacher`); // the private key never stays in the address bar or history
+  try{ sessionStorage.setItem("clutch_tkey_"+code, key); }catch{}
   $("dashRows").innerHTML = `<tr><td colspan="6" class="muted">Loading</td></tr>`;
   try{
-    const r = await fetch(`/api/class/${code}/results?key=${encodeURIComponent(key)}`); const d = await r.json();
+    const r = await fetch(`/api/class/${code}/results`, { headers:{ "x-teacher-key": key } }); const d = await r.json();
     if (!r.ok) throw new Error(d.error || "Couldn't load the class.");
     $("dashOrg").textContent = d.org || "Class dashboard"; $("dashName").textContent = d.name; $("dashTitle").textContent = `Practicing: ${d.title}`;
     const s = d.summary;
@@ -1967,7 +1981,8 @@ async function openDash(code, key){
     $("dashRefresh").onclick = ()=> openDash(code, key);
   }catch(e){ $("dashRows").innerHTML = `<tr><td colspan="6">${esc(e.message)}</td></tr>`; }
 }
-{ const cq = qp.get("class"), ck = qp.get("key");
+{ const cq = qp.get("class"); let ck = new URLSearchParams(location.hash.slice(1)).get("key") || qp.get("key");
+  if (cq && !ck && qp.get("view")==="teacher"){ try{ ck = sessionStorage.getItem("clutch_tkey_"+cq.toUpperCase()) || (store.get("clutch_classes", []).find(c=>c.code===cq.toUpperCase())||{}).key || null; }catch{} }
   if (cq && ck) openDash(cq.toUpperCase(), ck);
   else if (cq) joinClass(cq, true); }
 
@@ -2025,9 +2040,11 @@ if (location.hash==="#how") show("s-info");
 $("deleteBtn").onclick = async ()=>{
   if (!confirm("Delete your Clutch data? This can't be undone.")) return;
   let server=false;
-  try{ const r = await fetch("/api/delete-me",{ method:"POST" }).then(r=>r.json()); server = !!r.server; }catch{}
+  const session_ids = [...store.get("clutch_sessions", []), store.get("clutch_active", null)?.plan?.session_id].filter(Boolean);
+  const report_ids = store.get("clutch_history", []).map(h=>h.id).filter(Boolean);
+  try{ const r = await fetch("/api/delete-me",{ method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ session_ids, report_ids }) }).then(r=>r.json()); server = !!r.server; }catch{}
   try{ for (const k of Object.keys(localStorage)) if (k.startsWith("clutch_")) localStorage.removeItem(k); }catch{}
-  toast(server ? "Deleted your account data and everything in this browser." : "Deleted everything saved in this browser.");
+  toast(server ? "Deleted your interviews, report cards and everything in this browser." : "Deleted everything saved in this browser.");
   setTimeout(()=> location.href="/", 1500);
 };
 renderStories();
@@ -2052,7 +2069,7 @@ async function loadAdmin(){
     });
   }catch(err){ $("adminRows").innerHTML = `<tr><td colspan="6">${esc(err.message)}</td></tr>`; }
 }
-$("adminForm").onsubmit = (e)=>{ e.preventDefault(); sessionStorage.setItem("clutch_admin", $("adminKey").value); $("adminKey").value=""; loadAdmin(); };
+$("adminForm").onsubmit = (e)=>{ e.preventDefault(); sessionStorage.setItem("clutch_admin", $("adminKey").value); $("adminKey").value=""; loadAdmin(); loadAdminBoard(); };
 async function loadAdminBoard(){
   const key = sessionStorage.getItem("clutch_admin") || ""; if (!key) return;
   const r = await fetch("/api/admin/board", { headers:{ "x-admin-key": key } }); const d = await r.json().catch(()=>({}));
