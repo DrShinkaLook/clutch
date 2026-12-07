@@ -1,6 +1,6 @@
 // Clutch service worker: makes the site installable and opens the home page offline.
 // Pages load from the network first, so a new deploy shows up right away. API calls are never cached.
-const CACHE = "clutch-v9";
+const CACHE = "clutch-v10";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

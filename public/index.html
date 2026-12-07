@@ -552,6 +552,54 @@
     .signin-menu,.acct-menu{position:fixed;top:72px;left:14px;right:14px;width:auto}
     .rep-actions .fullname{flex:1 1 100%;justify-content:center}
   }
+
+  /* ===== v16: video-call style room ===== */
+  .caller{padding:16px}
+  .stage{position:relative;border-radius:14px;background:#16201d;color:#f4f7f6;padding:12px;overflow:hidden;aspect-ratio:4/3.3;display:flex;flex-direction:column}
+  .stage-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#b9c6c2}
+  .stage-top .live{display:inline-flex;align-items:center;gap:6px} .stage-top .live i{width:7px;height:7px;border-radius:50%;background:#ef5b5b}
+  .interviewer{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .stage .avatar{width:76px;height:76px;font-size:26px;background:#2a3a35;color:#fff;box-shadow:0 0 0 0 rgba(97,195,168,.0);transition:box-shadow .2s}
+  .stage.talking .avatar{box-shadow:0 0 0 5px rgba(97,195,168,.55)}
+  .stage .meter{height:40px;margin:6px 0 0;background:transparent}
+  .stage .meter span{background:#61c3a8}
+  .stage .meter.thinking span{background:#4b5f59}
+  .nameplate{font-size:13px;line-height:1.3;max-width:64%} .nameplate b{display:block;font-size:14px} .nameplate small{display:block;color:#b9c6c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .selfview{position:absolute;right:10px;bottom:10px;width:31%;aspect-ratio:4/3;border-radius:9px;background:#2a3a35;overflow:hidden;display:grid;place-items:center;font-size:12px;color:#b9c6c2;box-shadow:0 0 0 2px rgba(255,255,255,.12);transition:box-shadow .15s}
+  .selfview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none}
+  .selfview.cam video{display:block} .selfview.cam span{display:none}
+  .stage.you .selfview{box-shadow:0 0 0 3px #61c3a8}
+  .callbar{display:flex;gap:8px;margin-top:12px}
+  .callbar .ghost{display:inline-flex;align-items:center;gap:8px;min-height:40px}
+  .callbar .ghost[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--blue);color:var(--blue)}
+  .camnote{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.45}
+  .caller .status{margin-top:12px}
+  @media(max-width:900px){ .stage{aspect-ratio:auto;min-height:190px} .room .caller .progress{display:none} .caller .status{margin-top:8px} }
+  @media(max-width:600px){ .stage{min-height:170px} .stage .avatar{width:58px;height:58px;font-size:20px} .stage .meter{height:30px} .camnote .long{display:none} .callbar{margin-top:10px} }
+  @media (prefers-reduced-motion:reduce){ .stage .avatar{transition:none} }
+
+  /* answer replay in the report */
+  details.replay{margin-top:8px} details.replay summary{cursor:pointer;color:var(--blue);font-size:14px;font-weight:500}
+  details.replay audio{display:block;width:100%;max-width:420px;margin:8px 0 4px}
+  details.replay .said{font-size:14px;color:var(--ink2);line-height:1.55;margin:6px 0 0;white-space:pre-wrap}
+
+  /* pilot section */
+  .pilot{margin-top:24px}
+  .pilot h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;letter-spacing:-.01em}
+  .pilot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:18px}
+  .pilot-grid h3{font-size:16px;margin:0 0 6px} .pilot-grid ul,.pilot-grid ol{margin:0;padding-left:20px;color:var(--ink2);font-size:15px;line-height:1.6}
+  @media(max-width:700px){.pilot-grid{grid-template-columns:1fr}}
+
+  /* save as PDF: print only the report */
+  @media print{
+    @page{margin:14mm}
+    body{background:#fff!important}
+    .nav,footer,.toast,#s-report .side,.rep-actions,#s-report details.replay,#improveBox .btn{display:none!important}
+    #s-report .grid{display:block!important}
+    .panel{box-shadow:none!important;border:1px solid #e6e8ef!important;break-inside:avoid;margin-bottom:10px}
+    .wrap{padding:0!important;max-width:none!important}
+    a{color:inherit;text-decoration:none}
+  }
 </style>
 </head>
 <body>
@@ -796,8 +844,19 @@
   <section id="s-room" class="hide">
     <div class="room">
       <aside class="panel caller">
-        <div class="who"><span class="avatar" id="avatar">HM</span><div><b>Hiring manager</b><small id="whoCo"></small></div></div>
-        <div class="meter" id="orb" aria-hidden="true"><span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span><span style="--i:5"></span><span style="--i:6"></span></div>
+        <div class="stage" id="stage">
+          <div class="stage-top"><span class="live"><i></i>Practice call</span><span class="num" id="callTime" aria-label="Call length">0:00</span></div>
+          <div class="interviewer">
+            <span class="avatar" id="avatar">HM</span>
+            <div class="meter" id="orb" aria-hidden="true"><span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span><span style="--i:5"></span><span style="--i:6"></span></div>
+          </div>
+          <div class="nameplate"><b>Hiring manager</b><small id="whoCo"></small></div>
+          <div class="selfview" id="selfView"><video id="selfCam" muted playsinline autoplay aria-label="Your camera"></video><span id="selfInit">You</span></div>
+        </div>
+        <div class="callbar">
+          <button class="ghost small" id="camBtn" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg><span id="camLabel">Turn camera on</span></button>
+        </div>
+        <p class="camnote"><span class="long">Seeing yourself helps you practice eye contact. </span>Your camera stays on this device. It's never recorded or sent anywhere.</p>
         <div class="status" id="status" role="status">Ready</div>
         <ol class="progress" id="roomSteps"></ol>
       </aside>
@@ -887,6 +946,7 @@
             <label class="fullname scorebits" title="Off: the leaderboard shows your first name and last initial"><input type="checkbox" id="postFull" /> Show my full name</label>
             <button class="ghost" id="copyBtn">Copy share link</button>
             <a class="ghost" id="openShare" target="_blank" rel="noopener">Open report card</a>
+            <button class="ghost" id="pdfBtn">Save as PDF</button>
             <button class="ghost" id="againBtn">Practice again</button>
           </div>
         </div>
@@ -979,7 +1039,35 @@
       <p class="muted" id="dashTitle" style="margin-top:4px"></p>
       <div class="dash-sum" id="dashSum"></div>
       <table class="dash"><thead><tr><th>Student</th><th>Interviews</th><th>First score</th><th>Best</th><th>Change</th><th>Last practiced</th></tr></thead><tbody id="dashRows"></tbody></table>
-      <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><button class="ghost" id="dashRefresh">Refresh</button><span class="muted small" id="dashCode" style="align-self:center"></span></div>
+      <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><button class="ghost" id="dashRefresh">Refresh</button><button class="ghost" id="dashCsv">Download spreadsheet (CSV)</button><button class="ghost" id="dashPrint">Print</button><span class="muted small" id="dashCode" style="align-self:center"></span></div>
+    </div>
+  </div>
+  <div class="panel pad pilot" id="pilotBox" style="padding:32px;max-width:920px">
+    <h2>Run a free pilot with your program</h2>
+    <p class="muted" style="margin-top:8px;max-width:640px">Clutch is free for students and instructors. It was built by a registered pharmacy technician for healthcare and career programs that don't have time for one-on-one mock interviews.</p>
+    <div class="pilot-grid">
+      <div><h3>What your program gets</h3><ul>
+        <li>A class code in under a minute. No student accounts or emails needed.</li>
+        <li>Hand-written questions for pharmacy tech, CNA, medical assistant and nursing, with a patient safety check.</li>
+        <li>Each student's first and best score, so you can see who improved.</li>
+        <li>A spreadsheet download for your records, and printable PDF reports.</li>
+        <li>English or Spanish. Works on phones and Chromebooks with nothing to install.</li>
+      </ul></div>
+      <div><h3>How a pilot works</h3><ol>
+        <li>Create a class code above for the role you teach.</li>
+        <li>Students practice for 2 to 4 weeks, in class or at home.</li>
+        <li>Check the dashboard for first versus best scores.</li>
+        <li>Tell us what to improve. Feedback from pilots decides what gets built next.</li>
+      </ol>
+      <h3 style="margin-top:16px">Student privacy</h3><ul>
+        <li>Voice recordings are never stored. The text of answers is deleted after 2 days.</li>
+        <li>Only you see your class's scores. Class interviews are never posted publicly.</li>
+        <li>Practice feedback only. Not for grading, hiring or admission decisions.</li>
+      </ul></div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:22px">
+      <a class="btn hide" id="pilotMail">Ask about a pilot</a>
+      <span class="muted small">Questions: <span class="contactLine"><a href="https://github.com/DrShinkaLook/clutch/issues" target="_blank" rel="noopener">github.com/DrShinkaLook/clutch/issues</a></span></span>
     </div>
   </div>
   </section>
@@ -1001,7 +1089,8 @@
       <h2 id="privacy">Privacy</h2>
       <p class="muted small">Last updated December 7, 2026. Questions or requests: <span class="contactLine"><a href="https://github.com/DrShinkaLook/clutch/issues" target="_blank" rel="noopener">github.com/DrShinkaLook/clutch/issues</a></span>.</p>
       <ul>
-        <li><b>Audio:</b> turned into text, then thrown away. Never stored.</li>
+        <li><b>Audio:</b> turned into text on the server, then thrown away there. A copy stays in your browser tab so you can replay it in your report, and it's gone when you close the tab.</li>
+        <li><b>Camera (optional):</b> only shows you to yourself during practice. It's never recorded or sent anywhere.</li>
         <li><b>Your answers:</b> kept with the interview for 2 days so you can ask about your feedback, then deleted by a daily cleanup. They never appear on a report card.</li>
         <li><b>Resume:</b> read once to write your questions. Never stored.</li>
         <li><b>AI logs:</b> Clutch tells Cloudflare's AI Gateway not to keep the text of AI requests, so your answers and resume aren't saved in logs. Clutch never uses your answers to train AI models.</li>
@@ -1115,6 +1204,7 @@ Nice to have: Epic or Cerner experience or certification, pharmacy or nursing ba
 };
 
 function show(id){ for (const s of ["s-setup","s-brief","s-room","s-report","s-board","s-class","s-info","s-admin"]) $(s).classList.toggle("hide", s!==id);
+  if (id==="s-room") startCall(); else if (typeof endCall==="function" && (callTimer || camStream)) endCall();
   document.querySelectorAll("[data-go]").forEach(a=>a.classList.toggle("on", (a.dataset.go==="board" && id==="s-board") || (a.dataset.go==="class" && id==="s-class") || (a.dataset.go==="info" && id==="s-info") || (a.dataset.go==="setup" && !["s-board","s-class","s-info"].includes(id)))); window.scrollTo({top:0,behavior:"smooth"}); }
 function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.setAttribute("role","alert"); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),5000); }
 function limitText(reset){ const t = reset ? new Date(reset).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) : "midnight UTC"; return `Clutch has used all of today's free AI time. It resets at ${t} your time. Your progress is saved.`; }
@@ -1168,7 +1258,19 @@ function logMeta(meta){
   }
   $("hoodSum").textContent = `${calls} AI calls, avg ${Math.round(totalMs/calls)} ms`;
 }
-function setStatus(t, mode){ $("status").textContent=t; const o=$("orb"); o.classList.toggle("talking",mode==="talk"); o.classList.toggle("thinking",mode==="think"); }
+function setStatus(t, mode){ $("status").textContent=t; const o=$("orb"); o.classList.toggle("talking",mode==="talk"); o.classList.toggle("thinking",mode==="think"); $("stage").classList.toggle("talking", mode==="talk"); }
+
+// ---------- the call: timer and an optional camera preview that never leaves this device ----------
+var callTimer=null, camStream=null; // var: show() can run before this line during page load
+function startCall(){ if (!S.callT0) S.callT0=Date.now(); clearInterval(callTimer); const tick=()=>{ const s=Math.floor((Date.now()-S.callT0)/1000); $("callTime").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }; tick(); callTimer=setInterval(tick,1000); }
+function endCall(){ clearInterval(callTimer); callTimer=null; S.callT0=null; camOff(); }
+async function camOn(){
+  try{ camStream = await navigator.mediaDevices.getUserMedia({ video:{ width:{ ideal:640 }, height:{ ideal:480 }, facingMode:"user" }, audio:false }); }
+  catch{ toast("Camera is blocked or not available. You can practice without it."); return; }
+  $("selfCam").srcObject=camStream; $("selfView").classList.add("cam"); $("camBtn").setAttribute("aria-pressed","true"); $("camLabel").textContent="Turn camera off";
+}
+function camOff(){ try{ camStream?.getTracks().forEach(t=>t.stop()); }catch{} camStream=null; $("selfCam").srcObject=null; $("selfView").classList.remove("cam"); $("camBtn").setAttribute("aria-pressed","false"); $("camLabel").textContent="Turn camera on"; }
+$("camBtn").onclick = ()=> camStream ? camOff() : camOn();
 
 // ---------- voice: Deepgram Aura on Workers AI, browser voice as fallback ----------
 let currentAudio = null;
@@ -1372,7 +1474,7 @@ $("startBtn").onclick = async ()=>{ show("s-room"); await askQuestion(true); };
 $("replayBtn").onclick = ()=>{
   // Restart this question: stop the mic, reset the timer, clear the answer, replay the question from the start
   cancelRec(); stopTalking();
-  $("answer").value=""; $("sttNote").textContent=""; $("timer").textContent="2:00"; S.speakMs=0; S.left=120;
+  $("answer").value=""; $("sttNote").textContent=""; $("timer").textContent="2:00"; S.speakMs=0; S.curBlobs=[]; S.left=120;
   $("recHint").textContent="Press to answer out loud"; $("submitBtn").disabled=false;
   const m=S.muted; S.muted=false; say(S.queue[S.idx].q).finally(()=>{ S.muted=m; });
 };
@@ -1383,7 +1485,7 @@ async function askQuestion(first){
   $("qtag").textContent = q.followup ? "Follow-up" : q.type;
   $("qdomain").textContent = q.domain ? `${areaLabel()}: ${q.domain}` : "";
   $("qtext").textContent = q.q;
-  $("answer").value=""; $("sttNote").textContent=""; $("timer").textContent="2:00"; S.speakMs=0; S.left=120; $("recHint").textContent="Press to answer out loud";
+  $("answer").value=""; $("sttNote").textContent=""; $("timer").textContent="2:00"; S.speakMs=0; S.curBlobs=[]; S.left=120; $("recHint").textContent="Press to answer out loud";
   const typed = q.mode==="type";
   $("recRow").classList.toggle("hide", typed); $("typedNote").classList.toggle("hide", !typed);
   $("answerLabel").textContent = typed ? "Type your answer" : "Your answer";
@@ -1414,7 +1516,7 @@ async function startRec(limit){
   chunks=[]; rec = new MediaRecorder(stream, mime?{ mimeType:mime }:undefined);
   rec.ondataavailable = (e)=>{ if (e.data.size) chunks.push(e.data); };
   rec.start(250); S.recT0=Date.now();
-  S.recording=true; $("recBtn").classList.add("on"); $("recBtn").setAttribute("aria-label","Stop recording"); $("recHint").textContent="Recording. Press again to stop."; setStatus("Listening", null);
+  S.recording=true; $("stage").classList.add("you"); $("recBtn").classList.add("on"); $("recBtn").setAttribute("aria-label","Stop recording"); $("recHint").textContent="Recording. Press again to stop."; setStatus("Listening", null);
 
   liveFinal = $("answer").value ? $("answer").value+" " : "";
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1442,6 +1544,8 @@ async function stopRec(){
   await new Promise(res=>{ rec.onstop=res; rec.stop(); });
   stream.getTracks().forEach(t=>t.stop()); try{ if (actx && actx.state!=="closed") actx.close().catch(()=>{}); actx=null; }catch{}
   const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+  $("stage").classList.remove("you");
+  if (blob.size) (S.curBlobs = S.curBlobs || []).push(blob);   // kept in this tab only, for "Hear your answer" in the report
   const browserText = $("answer").value.trim();
   $("sttNote").innerHTML='<span class="spinner"></span>Transcribing with Whisper'; setStatus("Transcribing","think");
   try{
@@ -1461,7 +1565,7 @@ function cancelRec(){
   try{ recog && (recog.onend=null, recog.stop()); }catch{}
   try{ rec && rec.state!=="inactive" && (rec.onstop=null, rec.stop()); }catch{}
   try{ stream?.getTracks().forEach(t=>t.stop()); }catch{} try{ if (actx && actx.state!=="closed") actx.close().catch(()=>{}); actx=null; }catch{}
-  S.recording=false; S.recStarting=false; S.transcribing=false;
+  S.recording=false; S.recStarting=false; S.transcribing=false; $("stage").classList.remove("you");
   $("recBtn").classList.remove("on"); $("recBtn").setAttribute("aria-label","Record your answer");
 }
 $("recBtn").onclick = ()=> { $("autoNote").classList.add("hide"); S.recording ? stopRec() : startRec(); };
@@ -1540,11 +1644,20 @@ $("submitBtn").onclick = async ()=>{
     const g = await api("/api/grade", { question:q.q, answer:$("answer").value, session_id:S.plan.session_id, mode:q.mode||"speak",
       delivery: analysis.wpm ? { wpm:analysis.wpm, fillers_per_100:analysis.per100, seconds:analysis.seconds } : null });
     S.lastAnswer = $("answer").value;
+    S.said = S.said || {}; S.said[q.q] = { text: $("answer").value, audio: (S.curBlobs||[]).slice() };
     S.results.push({ q:q.q, type:q.followup?"follow-up":q.type, mode:q.mode||"speak", analysis, ...g });
     renderResult(g, analysis); renderProgress(); recordAnswer(g); saveActive();
     say(g.spoken_feedback);
   }catch(e){ toast("Scoring didn't finish. "+e.message); $("submitBtn").disabled=false; setStatus("Try submitting again",null); }
 };
+// "Hear your answer": the recording and transcript stay in this tab. Nothing is uploaded for this.
+function replayHTML(q){
+  const said = S.said && S.said[q]; if (!said || (!said.text && !said.audio.length)) return "";
+  const players = said.audio.map((b,i)=>`<audio controls preload="metadata" src="${URL.createObjectURL(b)}" aria-label="Your answer${said.audio.length>1?`, part ${i+1}`:""}"></audio>`).join("");
+  return `<details class="replay"><summary>${said.audio.length ? "Hear your answer" : "Read your answer"}</summary>${players}${said.text?`<p class="said">${esc(said.text)}</p>`:""}</details>`;
+}
+// Chrome's own recordings have no length until played; seek to the end once so the player shows a real time bar.
+document.addEventListener("loadedmetadata",(e)=>{ const a=e.target; if (!(a instanceof HTMLAudioElement) || a.duration!==Infinity) return; a.addEventListener("timeupdate",function fix(){ a.removeEventListener("timeupdate",fix); a.currentTime=0; }); a.currentTime=1e101; }, true);
 function animateRing(el, numEl, score){
   const C=302; el.style.stroke=scoreHex(score); el.style.strokeDashoffset=C;
   requestAnimationFrame(()=>{ el.style.strokeDashoffset = C - C*score/100; });
@@ -1657,7 +1770,7 @@ async function finish(){
     $("signal").textContent = r.hire_signal;
     $("headline").textContent = r.headline;
     $("rRole").textContent = [S.plan.role, S.plan.company!=="Unknown"?S.plan.company:""].filter(Boolean).join(", ");
-    $("perQ").innerHTML = (r.rounds||[]).map(x=>`<tr><td class="t">${esc(x.type)}<div class="muted" style="font-size:12px">${x.mode==="type"?"Typed":"Spoken"}${x.attempts>1?`, ${x.attempts} tries`:""}</div></td><td>${esc(x.q)}${x.domain?`<div class="domain">${areaLabel()}: ${esc(x.domain)}</div>`:""}<div class="muted small" style="margin-top:2px">${esc(x.verdict||"")}</div></td><td class="s num" style="color:${scoreColor(x.score)}">${x.attempts>1 && x.first<x.score?`<span class="muted" style="font-weight:500">${x.first} to </span>`:""}${x.score}</td></tr>`).join("");
+    $("perQ").innerHTML = (r.rounds||[]).map(x=>`<tr><td class="t">${esc(x.type)}<div class="muted" style="font-size:12px">${x.mode==="type"?"Typed":"Spoken"}${x.attempts>1?`, ${x.attempts} tries`:""}</div></td><td>${esc(x.q)}${x.domain?`<div class="domain">${areaLabel()}: ${esc(x.domain)}</div>`:""}<div class="muted small" style="margin-top:2px">${esc(x.verdict||"")}</div>${replayHTML(x.q)}</td><td class="s num" style="color:${scoreColor(x.score)}">${x.attempts>1 && x.first<x.score?`<span class="muted" style="font-weight:500">${x.first} to </span>`:""}${x.score}</td></tr>`).join("");
     $("plan").innerHTML = (r.next_steps||[]).map((d,i)=>`<div class="step-row"><span class="n">${i+1}</span><div>${esc(d.task)}${d.fix?`<small>${esc(d.fix)}</small>`:""}</div></div>`).join("");
     $("resList").innerHTML = (r.resources||[]).length ? `<p class="lbl" style="margin-top:14px">Free resources</p>` + r.resources.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join("") : "";
     clearActive();
@@ -1679,6 +1792,7 @@ $("postBtn").onclick = async ()=>{
     $("postBtn").textContent="Posted to leaderboard";
   }catch(e){ toast("Couldn't post your score. "+e.message); $("postBtn").disabled=false; }
 };
+$("pdfBtn").onclick = ()=> window.print();
 $("copyBtn").onclick = async ()=>{ try{ await navigator.clipboard.writeText($("shareUrl").value); $("copyBtn").textContent="Link copied"; setTimeout(()=>$("copyBtn").textContent="Copy share link",2500); }catch{ $("shareUrl").select(); } };
 function goHome(ask){
   const mid = !$("s-room").classList.contains("hide") && S.results.length < S.queue.length;
@@ -1716,6 +1830,7 @@ async function loadMe(){
     document.querySelectorAll("#signinMenu .prov").forEach(a=>a.classList.toggle("hide", !prov[a.dataset.p]));
     const anyProv = Object.values(prov).some(Boolean);
     S.contact = d.contact || ""; S.turnstileKey = d.turnstile || "";
+    if (/@/.test(S.contact)){ $("pilotMail").href = `mailto:${S.contact}?subject=${encodeURIComponent("Clutch pilot for our program")}&body=${encodeURIComponent("Program or school:\nRole(s) students are training for:\nAbout how many students:\nWhen you'd like to start:\n")}`; $("pilotMail").classList.remove("hide"); }
     document.querySelectorAll(".contactLine").forEach(el=>{ el.innerHTML = S.contact ? (/@/.test(S.contact) ? `<a href="mailto:${esc(S.contact)}">${esc(S.contact)}</a>` : esc(S.contact)) : `<a href="https://github.com/DrShinkaLook/clutch/issues" target="_blank" rel="noopener">github.com/DrShinkaLook/clutch/issues</a>`; });
     $("pwBox").classList.toggle("hide", !d.accounts); $("orLine").classList.toggle("hide", !(d.accounts && anyProv));
     $("signin").classList.toggle("hide", !!d.user || !(anyProv || d.accounts));
@@ -1965,7 +2080,7 @@ $("cCreateBtn").onclick = async ()=>{
 };
 document.querySelectorAll("[data-copy]").forEach(b=> b.onclick = async ()=>{ const v=$(b.dataset.copy).value; try{ await navigator.clipboard.writeText(v); b.textContent="Copied"; setTimeout(()=>b.textContent="Copy",1500); }catch{ $(b.dataset.copy).select(); } });
 async function openDash(code, key){
-  show("s-class"); $("classJoin").classList.add("hide"); $("classCreate").classList.add("hide"); $("classMade").classList.add("hide"); $("classDash").classList.remove("hide");
+  show("s-class"); $("classJoin").classList.add("hide"); $("classCreate").classList.add("hide"); $("classMade").classList.add("hide"); $("classDash").classList.remove("hide"); $("pilotBox").classList.add("hide");
   history.replaceState(null, "", `/?class=${code}&view=teacher`); // the private key never stays in the address bar or history
   try{ sessionStorage.setItem("clutch_tkey_"+code, key); }catch{}
   $("dashRows").innerHTML = `<tr><td colspan="6" class="muted">Loading</td></tr>`;
@@ -1979,6 +2094,13 @@ async function openDash(code, key){
       : `<tr><td colspan="6" class="muted">No one has practiced yet. Share the code ${esc(d.code)} or the student link.</td></tr>`;
     $("dashCode").textContent = `Class code: ${d.code}. Student link: ${location.origin}/?class=${d.code}`;
     $("dashRefresh").onclick = ()=> openDash(code, key);
+    $("dashPrint").onclick = ()=> window.print();
+    $("dashCsv").onclick = ()=>{
+      const cell = (v)=>{ v=String(v??""); if (/^[=+\-@\t\r]/.test(v)) v="'"+v; return `"${v.replace(/"/g,'""')}"`; };   // no spreadsheet formulas from student names
+      const rows = [["Student","Interviews","First score","Best score","Change","Last practiced"], ...d.students.map(x=>[x.student,x.sessions,x.first,x.best,x.gain,new Date(x.last_at).toISOString().slice(0,10)])];
+      const blob = new Blob([rows.map(r=>r.map(cell).join(",")).join("\r\n")], { type:"text/csv" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `clutch-${d.code}-${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+    };
   }catch(e){ $("dashRows").innerHTML = `<tr><td colspan="6">${esc(e.message)}</td></tr>`; }
 }
 { const cq = qp.get("class"); let ck = new URLSearchParams(location.hash.slice(1)).get("key") || qp.get("key");
@@ -2027,7 +2149,7 @@ checkActive();
 
 // ---------- instructors page ----------
 function openClassPage(){
-  $("classJoin").classList.remove("hide"); $("classCreate").classList.remove("hide"); $("classMade").classList.add("hide"); $("classDash").classList.add("hide");
+  $("classJoin").classList.remove("hide"); $("classCreate").classList.remove("hide"); $("classMade").classList.add("hide"); $("classDash").classList.add("hide"); $("pilotBox").classList.remove("hide");
   $("cPreset").innerHTML = Object.entries(PRESETS).map(([k,p])=>`<option value="${k}">${esc(p.label)}</option>`).join("") + `<option value="">Custom posting</option>`;
   if (!$("cJob").value) { $("cPreset").value = "pharm"; $("cJob").value = PRESETS.pharm.job; }
   renderMyClasses(); show("s-class");

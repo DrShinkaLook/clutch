@@ -28,6 +28,8 @@ It's a work in progress. Issues and ideas are welcome.
 - Class codes and a dashboard for instructors and career centers
 - Spanish interviews, resume match, a phone-installable app
 - Username and password accounts with recovery codes (Google, LinkedIn and Microsoft sign-in are built but not switched on yet), a privacy page and Delete my data
+- A video-call style interview room with an optional camera preview that never leaves your device, replay of your own spoken answers in the report, Save as PDF, and a spreadsheet download for instructors
+- A free pilot offer for schools and programs on the For instructors page
 - Security pass: grading reads every question and rubric from the server, shared rate limits, per-network login lockout, a daily data cleanup, and no answer text kept in AI logs
 - Daily AI budget tracking so the free plan never just breaks
 

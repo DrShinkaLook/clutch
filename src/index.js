@@ -218,7 +218,7 @@ function withSecurityHeaders(res) {
   r.headers.set("x-content-type-options", "nosniff");
   r.headers.set("x-frame-options", "DENY");
   r.headers.set("referrer-policy", "strict-origin-when-cross-origin");
-  r.headers.set("permissions-policy", "microphone=(self), camera=(), geolocation=()");
+  r.headers.set("permissions-policy", "microphone=(self), camera=(self), geolocation=()");
   r.headers.set("strict-transport-security", "max-age=31536000");
   if ((r.headers.get("content-type") || "").includes("text/html"))
     r.headers.set("content-security-policy", [
