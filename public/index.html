@@ -529,7 +529,8 @@
     .actions{padding:16px}
     .actions .btn{flex:1 1 100%;justify-content:center;padding:14px}
     .seg button,.tabs button,.tabs2 button{min-height:40px}
-    .presets{grid-template-columns:1fr}
+    .presets{grid-template-columns:1fr 1fr}
+    .preset span{font-size:14px}
     .drop{padding:14px;gap:12px}
     .brief-head h1,#s-board h1,#s-class h1,#s-info h1,#s-admin h1{font-size:34px}
     .rep-head{gap:16px} .rep-head h1{font-size:26px}
@@ -600,6 +601,48 @@
     .wrap{padding:0!important;max-width:none!important}
     a{color:inherit;text-decoration:none}
   }
+
+  /* v17: simpler setup */
+  .rec{width:64px;height:64px;background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 5px var(--blue-weak)}
+  .rec:hover{background:var(--blue-ink);border-color:var(--blue-ink)}
+  .rec.on{background:var(--bad);border-color:var(--bad);box-shadow:0 0 0 6px var(--bad-weak)}
+  .fields{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .fields button{border:1px solid var(--rule2);background:var(--paper);color:var(--ink2);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;min-height:38px}
+  .fields button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .jobready{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--blue-weak);border-radius:12px;padding:12px 14px;color:var(--blue-ink)}
+  .jobready p{margin:0;flex:1 1 220px;font-size:15px}
+  .jobready .tick{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+  details.more{border-top:1px solid var(--rule);padding:0 24px}
+  details.more summary{cursor:pointer;padding:16px 0;font-weight:600;font-size:15px;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  details.more summary::-webkit-details-marker{display:none}
+  details.more summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue-weak);color:var(--blue-ink);font-weight:700;align-self:center}
+  details.more[open] summary::before{content:"\2212"}
+  details.more summary .muted{font-weight:400;font-size:13px}
+  .more-body{padding:0 0 18px 32px}
+  .more-body .field-label:first-child{margin-top:0}
+  .how{list-style:none;margin:18px 0 0;padding:0;display:flex;gap:8px 18px;flex-wrap:wrap;color:var(--ink2);font-size:14px}
+  .how li{display:flex;align-items:center;gap:8px}
+  .how b{width:22px;height:22px;border-radius:50%;background:var(--blue-weak);color:var(--blue-ink);display:grid;place-items:center;font-size:12px}
+  .howto{background:var(--blue-weak);border-radius:14px;padding:16px 18px;margin:18px 0 6px}
+  .howto h3{font-size:16px;color:var(--blue-ink);margin:0 0 8px}
+  .howto ol{margin:0;padding-left:20px;color:var(--ink2);font-size:15px;line-height:1.55}
+  .howto ol li+li{margin-top:4px}
+  .modepick{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .modepick b{font-size:15px}
+  .guide{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+  .guide span{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--canvas);color:var(--muted);font-size:13px;font-weight:600}
+  .guide span i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--rule);font-size:11px}
+  .guide span.on{background:var(--blue);color:#fff}
+  .guide span.on i{background:rgba(255,255,255,.25)}
+  .guide span.done{color:var(--blue-ink);background:var(--blue-weak)}
+  .nexttip{font-size:16px;font-weight:600;color:var(--blue-ink);margin:0 0 12px}
+  @media (max-width:640px){
+    #boardTabs{display:flex;flex-wrap:wrap;border:0;gap:6px;overflow:visible}
+    #boardTabs button{border:1px solid var(--rule2)!important;border-radius:999px;padding:6px 12px}
+    details.more{padding:0 16px}
+    .more-body{padding-left:0}
+    .howto{padding:14px}
+  }
 </style>
 </head>
 <body>
@@ -661,12 +704,13 @@
     <div class="hero-split">
       <div class="hero">
         <h1>Say it out loud before the interview that counts</h1>
-        <p class="hero-sub">Clutch asks you real interview questions for pharmacy tech, CNA, medical assistant, nurse and software roles, listens to your answers, and tells you exactly what to fix. Free.</p>
+        <p class="hero-sub">Clutch asks you real interview questions for healthcare, tech, science and everyday jobs, listens to your answers, and tells you exactly what to fix. Free.</p>
         <div class="hero-cta">
         <button class="btn big" id="quickBtn">Try a 60-second interview</button>
         <a class="ghost big" href="#build" id="buildLink">Build a full interview</a>
         </div>
         <p class="hero-note">One spoken pharmacy technician question. Allow the microphone when your browser asks. <button class="link" id="quickTech">Try a software question instead</button></p>
+        <ol class="how" aria-label="How it works"><li><b>1</b>Pick a job</li><li><b>2</b>Answer 3 questions out loud</li><li><b>3</b>See what to fix</li></ol>
         <p class="proof hide" id="proofStrip"></p>
         <div class="notice hide" id="resumeBar"><span id="resumeText"></span><span class="acts"><button class="btn" id="resumeBtn">Resume</button><button class="ghost" id="discardBtn">Discard</button></span></div>
         <div class="notice hide" id="limitBar"><span id="limitText"></span></div>
@@ -695,52 +739,60 @@
           <p class="founder">Built by Kobi Dao, a Georgia State CS student and registered pharmacy technician. Most interview tools ignore healthcare, so Clutch's pharmacy questions are written by hand and aligned to the four content areas of the PTCE (the national pharmacy technician exam), and a rule-based check flags privacy slips and answers outside a technician's scope.</p>
         </section>
 
-        <h2 class="build-title" id="build">Build an interview from a real job posting</h2>
+        <h2 class="build-title" id="build">Practice for a job in three steps</h2>
         <div class="panel steps-form">
           <div class="classbar hide" id="classBar"><p id="classBarText"></p><button class="link" id="leaveClass">Leave class</button></div>
           <div class="step">
             <span class="step-n">1</span>
             <div>
-              <h3>Choose a role
-                <span class="seg" id="trackSeg" role="group" aria-label="Field">
-                  <button data-track="tech" class="on">Tech</button><button data-track="healthcare">Healthcare</button>
-                </span>
-              </h3>
-              <p class="hint">Pick your field, then start from a sample posting or paste your own in step 2.</p>
+              <h3>Pick a job</h3>
+              <p class="hint">Choose a field, then tap the job you want to practice for.</p>
             </div>
-            <div class="step-body"><div class="presets" id="presets"></div>
-              <label class="field-label" for="company" style="margin-top:14px">Company name <span class="muted" style="font-weight:400">Optional</span></label>
-              <input type="text" id="company" maxlength="60" placeholder="e.g. CVS, Delta, Emory Healthcare" />
-              <p class="hint" style="margin-top:6px">Interviewing somewhere specific? The posting and the interviewer will use this name.</p>
-              <label class="field-label">Interview language</label>
-              <span class="seg" id="langSeg" role="group" aria-label="Interview language"><button data-lang="en" class="on">English</button><button data-lang="es">Español</button></span>
-              <p class="hint" style="margin-top:6px">Español: questions, feedback and the interviewer's voice in Spanish.</p>
-              <label class="field-label">Scores</label>
-              <span class="seg" id="scoreSeg" role="group" aria-label="Show scores"><button data-s="show" class="on">Show scores</button><button data-s="hide">Just feedback</button></span>
-              <p class="hint" style="margin-top:6px">Nervous? "Just feedback" hides every number and keeps the coaching.</p>
+            <div class="step-body">
+              <div class="fields" id="trackSeg" role="tablist" aria-label="Field">
+                <button data-track="healthcare" role="tab" class="on" aria-selected="true">Healthcare</button><button data-track="tech" role="tab" aria-selected="false">Tech</button><button data-track="science" role="tab" aria-selected="false">Science and lab</button><button data-track="general" role="tab" aria-selected="false">Everyday jobs</button>
+              </div>
+              <div class="presets" id="presets"></div>
             </div>
           </div>
 
           <div class="step">
             <span class="step-n">2</span>
             <div>
-              <h3>Paste the job posting</h3>
-              <p class="hint">The full description works best: responsibilities, requirements and nice-to-haves.</p>
+              <h3>Job posting</h3>
+              <p class="hint">Applying somewhere real? Use that job's posting to practice for it.</p>
             </div>
             <div class="step-body">
-              <form class="joinrow" id="importForm" style="margin-top:0;margin-bottom:10px"><input type="text" id="jobUrl" maxlength="2000" placeholder="Have a link? Paste it here (company job pages work best)" aria-label="Job posting link" /><button class="ghost" type="submit" id="importBtn">Import</button></form>
-              <p class="hint hide" id="importNote" style="margin:-2px 0 10px"></p>
-              <textarea id="job" rows="7" aria-label="Job posting" placeholder="Or paste the job description here"></textarea>
+              <div class="jobready hide" id="jobReady">
+                <span class="tick" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span>
+                <p>A sample posting for <b id="jobReadyName"></b> is filled in. You're all set.</p>
+                <button class="link" id="jobEdit">Use a real job instead</button>
+              </div>
+              <div id="jobEditor">
+                <form class="joinrow" id="importForm" style="margin-top:0;margin-bottom:10px"><input type="text" id="jobUrl" maxlength="2000" placeholder="Paste a link to the job (company job pages work best)" aria-label="Job posting link" /><button class="ghost" type="submit" id="importBtn">Import</button></form>
+                <p class="hint hide" id="importNote" style="margin:-2px 0 10px"></p>
+                <textarea id="job" rows="6" aria-label="Job posting" placeholder="Or paste the job description here"></textarea>
+              </div>
             </div>
           </div>
 
           <div class="step">
             <span class="step-n">3</span>
             <div>
-              <h3>Add your resume <span class="muted small" style="font-weight:400">Optional</span></h3>
-              <p class="hint">Questions get sharper when Clutch knows your experience. Your file is read once and isn't stored.</p>
+              <h3>Your name</h3>
+              <p class="hint" id="nameHint">Goes on your report card. You can leave it blank.</p>
             </div>
-            <div class="step-body">
+            <div class="step-body"><input type="text" id="name" placeholder="e.g. Kobi D." maxlength="24" aria-label="Your name" /></div>
+          </div>
+
+          <details class="more" id="moreOpts">
+            <summary>More options <span class="muted">Company name, your resume, Spanish, hide scores</span></summary>
+            <div class="more-body">
+              <label class="field-label" for="company">Company name</label>
+              <input type="text" id="company" maxlength="60" placeholder="e.g. CVS, Delta, Emory Healthcare" />
+              <p class="hint" style="margin-top:6px">The posting and the interviewer will use this name.</p>
+              <label class="field-label">Your resume</label>
+              <p class="hint" style="margin:0 0 8px">Questions get sharper when Clutch knows your experience. Your file is read once and isn't stored.</p>
               <label class="drop" id="dropZone">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>
                 <span><p>Drop your resume here or <span style="color:var(--blue);font-weight:600">browse your files</span></p>
@@ -754,20 +806,17 @@
               </div>
               <p style="margin-top:10px"><button class="link small" id="resumePasteToggle">Paste resume text instead</button></p>
               <textarea id="resume" rows="6" class="hide" style="margin-top:10px" aria-label="Resume text" placeholder="Paste your resume text"></textarea>
+              <label class="field-label">Interview language</label>
+              <span class="seg" id="langSeg" role="group" aria-label="Interview language"><button data-lang="en" class="on">English</button><button data-lang="es">Español</button></span>
+              <p class="hint" style="margin-top:6px">Español: questions, feedback and the interviewer's voice in Spanish.</p>
+              <label class="field-label">Scores</label>
+              <span class="seg" id="scoreSeg" role="group" aria-label="Show scores"><button data-s="show" class="on">Show scores</button><button data-s="hide">Just feedback</button></span>
+              <p class="hint" style="margin-top:6px">Nervous? "Just feedback" hides every number and keeps the coaching.</p>
             </div>
-          </div>
-
-          <div class="step">
-            <span class="step-n">4</span>
-            <div>
-              <h3>Your name</h3>
-              <p class="hint" id="nameHint">Shown on the leaderboard and your report card.</p>
-            </div>
-            <div class="step-body"><input type="text" id="name" placeholder="e.g. Kobi D." maxlength="24" aria-label="Your name" /></div>
-          </div>
+          </details>
 
           <div class="actions">
-            <button class="btn" id="goBtn">Build my interview</button>
+            <button class="btn" id="goBtn">Start my interview</button>
             <span id="planStatus" class="muted small"></span>
             <a href="#instructors" class="link" id="haveCode" style="margin-left:auto;font-size:14px">Have a class code?</a>
           </div>
@@ -820,9 +869,24 @@
         <h1 id="bRole" style="margin-top:4px"></h1>
         <p id="bMeta"></p>
       </div>
+      <div class="howto">
+        <h3>How it works</h3>
+        <ol>
+          <li>The interviewer reads each question out loud. It's also written on screen.</li>
+          <li>Press the round mic button and answer like it's the real interview. Press it again when you're done.</li>
+          <li>Press <b>Score my answer</b>. You'll see what you did well and what to fix, then go to the next question.</li>
+        </ol>
+        <div class="modepick"><b>How do you want to answer?</b>
+          <span class="seg" id="modeSeg" role="group" aria-label="Answer mode"><button data-m="speak" class="on">Talk out loud</button><button data-m="type">Type it</button></span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;margin:16px 0 8px;flex-wrap:wrap">
+        <button class="btn big" id="startBtn">Start interview</button>
+        <span class="muted small">3 questions, about 10 minutes.</span>
+      </div>
       <div class="cols">
         <div>
-          <h3>What they're hiring for</h3>
+          <h3>What this job looks for</h3>
           <div id="bSkills"></div>
         </div>
         <div>
@@ -833,10 +897,6 @@
       <div class="chips-row" id="bChips"></div>
       <div class="resume-box hide" id="bResume"></div>
       <div class="rounds" id="bQs"></div>
-      <div style="display:flex;align-items:center;gap:16px;margin-top:26px;flex-wrap:wrap">
-        <button class="btn" id="startBtn">Start interview</button>
-        <span class="muted small">Choose Speak or Type for each question. Spoken answers also get pace and filler-word stats.</span>
-      </div>
     </div>
   </section>
 
@@ -866,6 +926,8 @@
         <p class="question" id="qtext"></p>
 
         <div id="answerArea">
+          <div class="guide" id="guide" aria-hidden="true"><span data-g="listen"><i>1</i>Listen</span><span data-g="answer"><i>2</i>Answer</span><span data-g="score"><i>3</i>Score</span></div>
+          <p class="nexttip" id="nextTip" aria-live="polite"></p>
           <p class="typed-note hide" id="typedNote">This question is set to typed. Write your answer like you'd say it in the interview.</p>
           <div class="recrow" id="recRow">
             <button class="rec" id="recBtn" title="Record your answer (Space)" aria-label="Record your answer">
@@ -994,7 +1056,7 @@
     <div class="panel pad" style="padding:32px">
       <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
         <div><h1 style="font-size:32px">Leaderboard</h1><p class="muted" style="margin-top:4px">Overall scores from completed interviews. Select a name to open their report card.</p></div>
-        <div class="tabs" role="tablist" id="boardTabs"><button data-t="all" class="on" role="tab">All</button><button data-t="tech" role="tab">Tech</button><button data-t="healthcare" role="tab">Healthcare</button></div>
+        <div class="tabs" role="tablist" id="boardTabs"><button data-t="all" class="on" role="tab">All</button><button data-t="tech" role="tab">Tech</button><button data-t="healthcare" role="tab">Healthcare</button><button data-t="science" role="tab">Science</button><button data-t="general" role="tab">Everyday</button></div>
       </div>
       <table class="lb"><thead><tr><th>Rank</th><th>Name</th><th class="hide-sm">Role</th><th class="hide-sm">Field</th><th style="text-align:right">Score</th></tr></thead><tbody id="boardFull"><tr><td colspan="5" class="muted">Loading scores</td></tr></tbody></table>
       <div style="margin-top:22px"><button class="btn" id="boardPractice">Practice an interview</button></div>
@@ -1152,7 +1214,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 try{ if (new URLSearchParams(location.search).get("debug")==="1") localStorage.setItem("clutch_debug","1"); if (localStorage.getItem("clutch_debug")==="1") document.body.classList.add("debug"); }catch{}
-const S = { plan:null, queue:[], idx:0, results:[], muted:false, recording:false, myName:"", track:"tech", report:null, user:null, quick:false };
+const S = { plan:null, queue:[], idx:0, results:[], muted:false, recording:false, myName:"", track:"healthcare", report:null, user:null, quick:false };
 const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch{ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} } };
 
 const PRESETS = {
@@ -1196,6 +1258,86 @@ Peach State Primary Care, Atlanta, GA
 Support providers in a busy family medicine clinic seeing 40+ patients a day. You'll room patients, take vital signs and medical histories, document in the EHR, give injections and vaccines under protocol, collect specimens, and schedule follow-ups and referrals.
 Requirements: medical assistant certificate (CMA or RMA preferred); BLS certification; accuracy with vitals and documentation; HIPAA compliance; warm, calm communication with patients of all ages.
 Nice to have: phlebotomy, bilingual (Spanish), Epic experience.` },
+  phleb: { label:"Phlebotomist", track:"healthcare", job:`Phlebotomist, Outpatient Lab (Full Time, Day Shift)
+Crescent Diagnostic Labs, Decatur, GA
+Draw blood from 60+ patients a day at a busy outpatient lab, including children, older adults and patients who are nervous around needles. You'll verify patient identity, choose the right tubes and order of draw, label every specimen at the bedside, process and centrifuge samples, and keep strict infection control.
+Requirements: phlebotomy certification (NHA CPT, ASCP or AMT); BLS; steady hands and calm, reassuring patient communication; accuracy with labeling and two patient identifiers; HIPAA compliance.
+Nice to have: pediatric draws, capillary sticks, bilingual (Spanish).` },
+  emt: { label:"EMT", track:"healthcare", job:`Emergency Medical Technician (EMT-Basic), 911 and Interfacility Transport
+Gwinnett Valley EMS, Lawrenceville, GA
+Respond to 911 calls and transport patients as part of a two-person crew with a paramedic. You'll assess patients, take vital signs, give oxygen and basic life support, control bleeding, move patients safely, and give a clear handoff report to the hospital team.
+Requirements: Georgia EMT certification (NREMT); BLS/CPR; valid driver's license; able to lift 100+ lbs with a partner; calm under pressure and clear communication with patients, families and your partner.
+Nice to have: EVOC driving course, bilingual (Spanish), prior 911 experience.` },
+  dental: { label:"Dental assistant", track:"healthcare", job:`Dental Assistant, Family and Pediatric Dentistry
+Bright Path Dental, Buford, GA
+Work chairside with our dentists in a friendly practice seeing 30+ patients a day. You'll seat patients and review their health history, take X-rays, prepare instruments and sterilize them, assist during fillings and cleanings, chart in our practice software, and help nervous kids and adults feel at ease.
+Requirements: dental assisting certificate or on-the-job experience; Georgia radiology (X-ray) certification or willingness to get it; infection control and sterilization know-how; BLS; warm, patient communication.
+Nice to have: Dentrix or Eaglesoft, bilingual (Spanish or Vietnamese).` },
+  frontdesk: { label:"Medical receptionist", track:"healthcare", job:`Medical Front Desk Receptionist, Pediatrics
+Little Oaks Pediatrics, Atlanta, GA
+Be the first face families see. You'll check patients in and out, verify insurance and collect copays, schedule appointments, answer a busy phone line, route messages to nurses and providers, and keep patient information private.
+Requirements: high school diploma; customer service experience; calm and friendly with upset or worried parents; accuracy with insurance and scheduling; strict HIPAA privacy.
+Nice to have: medical office or EHR experience (Epic, athenahealth), bilingual (Spanish).` },
+  webdev: { label:"Web developer intern", track:"tech", job:`Web Developer Intern, Customer Website Team (Summer 2027)
+Brightline Studio, Atlanta, GA (Hybrid)
+Build and fix pages on websites used by small businesses across Georgia. You'll write HTML, CSS and JavaScript (React), connect pages to APIs, make sites fast and accessible on phones, fix bugs reported by customers, and use Git and code review every day.
+Requirements: pursuing a degree in CS or a related field, or a coding bootcamp; HTML, CSS and JavaScript; a project you built and can explain; Git basics; clear communication with designers and non-technical clients.
+Nice to have: React or Next.js, accessibility (WCAG), a portfolio site.` },
+  net: { label:"Network technician", track:"tech", job:`Network Technician I (Entry Level)
+Peachtree Connect, Duluth, GA
+Keep offices and schools online. You'll install and troubleshoot switches, routers and Wi-Fi access points, run and test cable, set up VLANs and user devices, respond to outage tickets, and document every change.
+Requirements: coursework or experience in networking or IT; understanding of TCP/IP, DNS, DHCP and subnetting; methodical troubleshooting; clear notes and communication with users; able to lift 50 lbs and climb a ladder.
+Nice to have: CompTIA Network+ or CCNA, Cisco or Meraki gear.` },
+  lab: { label:"Research lab assistant (biology)", track:"science", job:`Research Lab Assistant, Molecular Biology Lab
+Southern Biomedical Research Institute, Atlanta, GA
+Support a research team studying how cells respond to infection. You'll prepare buffers and media, run PCR and gel electrophoresis, culture cells using sterile technique, keep a detailed lab notebook, track inventory, and follow lab safety and biosafety rules.
+Requirements: coursework in biology, chemistry or a related science; basic lab skills (pipetting, measuring, sterile technique); careful record-keeping; willingness to follow SOPs exactly and ask when unsure.
+Nice to have: PCR, cell culture, Excel or basic data analysis, undergraduate research experience.` },
+  biotech: { label:"Biotech manufacturing technician", track:"science", job:`Manufacturing Technician I, Biologics (Entry Level, 12-Hour Shifts)
+Altamaha Biologics, Athens, GA
+Help make medicines in a clean-room facility. You'll follow written batch records step by step, operate and clean equipment, prepare solutions, take samples, gown up for the clean room, and document everything under Good Manufacturing Practice (GMP).
+Requirements: associate or bachelor's degree in biology, chemistry or biotech, or a biotech certificate; strict attention to detail; comfortable following procedures exactly and reporting mistakes right away; teamwork across shifts.
+Nice to have: GMP or clean-room experience, aseptic technique.` },
+  crc: { label:"Clinical research coordinator", track:"science", job:`Clinical Research Coordinator I
+Piedmont Ridge Research Center, Atlanta, GA
+Run day-to-day work on clinical trials for new heart and diabetes treatments. You'll screen and schedule study participants, walk them through informed consent, collect data and samples on time, enter data accurately, report side effects to the investigator, and keep study files ready for audits.
+Requirements: bachelor's degree in a science or health field; excellent organization and accuracy; clear, kind communication with participants; understanding of privacy (HIPAA) and research ethics.
+Nice to have: CITI/GCP training, phlebotomy, bilingual (Spanish).` },
+  qc: { label:"Quality control lab analyst", track:"science", job:`Quality Control Analyst I, Chemistry Lab
+Chattahoochee Consumer Products, Gainesville, GA
+Test raw materials and finished products before they ship. You'll run tests using SOPs (pH, titration, HPLC), calibrate and check instruments, record results accurately, flag anything out of spec, and help investigate failed tests.
+Requirements: bachelor's degree in chemistry, biology or a related science; careful measurement and record-keeping; honesty when results look wrong; following safety rules and PPE.
+Nice to have: HPLC, GMP or ISO lab experience.` },
+  retail: { label:"Retail sales associate", track:"general", job:`Retail Sales Associate (Part Time, Flexible Hours)
+Peach Outfitters, Mall of Georgia, Buford, GA
+Help customers find what they need in a busy apparel and shoe store. You'll greet shoppers, answer questions, run the register, handle returns, restock and keep the floor neat, and help with big weekend and holiday rushes.
+Requirements: friendly and patient with customers; reliable attendance and flexible weekends; accurate with cash and the register; teamwork.
+Nice to have: retail or customer service experience, bilingual (Spanish, Korean or Vietnamese).` },
+  service: { label:"Customer service representative", track:"general", job:`Customer Service Representative (Remote or In Office)
+Southern Star Wireless, Alpharetta, GA
+Help customers by phone and chat with billing questions, orders and simple tech problems. You'll listen, look up accounts, explain things clearly, calm down frustrated customers, follow company policy, and pass harder issues to the right team.
+Requirements: high school diploma; patient, friendly communication; comfortable typing and using several computer programs at once; problem-solving; reliable schedule.
+Nice to have: call center experience, bilingual (Spanish).` },
+  barista: { label:"Barista / food service", track:"general", job:`Barista and Crew Member (Part Time)
+Daybreak Coffee Co., Atlanta, GA
+Make drinks and serve food during busy morning rushes. You'll take orders, make espresso drinks to our recipes, handle cash and cards, keep the counter clean and food-safe, and keep the line moving with a smile.
+Requirements: friendly and quick under pressure; reliable for early morning shifts; follow food safety and cleaning rules; teamwork.
+Nice to have: barista or restaurant experience, ServSafe food handler card.` },
+  admin: { label:"Administrative assistant", track:"general", job:`Administrative Assistant, Office Operations
+Lakeside Property Group, Atlanta, GA
+Keep a busy office running. You'll answer phones and email, schedule meetings, greet visitors, update spreadsheets, order supplies, prepare documents in Microsoft Word and Excel, and help several managers at once.
+Requirements: organized and dependable; clear, professional writing and phone manners; Microsoft Office (Word, Excel, Outlook); good at juggling tasks and deadlines.
+Nice to have: office experience, Google Workspace.` },
+  teller: { label:"Bank teller", track:"general", job:`Bank Teller (Full or Part Time)
+Peach State Community Bank, Lawrenceville, GA
+Help customers with deposits, withdrawals and account questions. You'll count and balance cash, verify identity, spot possible fraud, recommend services that fit, and give friendly, accurate service.
+Requirements: high school diploma; cash handling or customer service experience; accuracy with money; honesty and following rules carefully; friendly communication.
+Nice to have: bilingual (Spanish, Korean or Vietnamese).` },
+  warehouse: { label:"Warehouse associate", track:"general", job:`Warehouse Associate (Day or Night Shift)
+Interstate Fulfillment, McDonough, GA
+Pick, pack and ship customer orders in a fast-paced warehouse. You'll use a handheld scanner, check orders for accuracy, load and unload trucks, keep your area clean, and follow safety rules around forklifts and conveyors.
+Requirements: able to lift 50 lbs and stand for a full shift; reliable attendance; accuracy with scanning and counting; safety first.
+Nice to have: forklift certification, prior warehouse experience.` },
   hit: { label:"Clinical applications analyst", track:"healthcare", job:`Clinical Applications Analyst I (EHR), Entry Level
 Southern Crescent Health System, Atlanta, GA
 Support the electronic health record used by 4,000 clinicians. You'll troubleshoot tickets from nurses and pharmacists, build and test order sets and workflows, write SQL reports, support go-lives at the elbow, and translate clinical needs into technical requirements.
@@ -1258,7 +1400,22 @@ function logMeta(meta){
   }
   $("hoodSum").textContent = `${calls} AI calls, avg ${Math.round(totalMs/calls)} ms`;
 }
-function setStatus(t, mode){ $("status").textContent=t; const o=$("orb"); o.classList.toggle("talking",mode==="talk"); o.classList.toggle("thinking",mode==="think"); $("stage").classList.toggle("talking", mode==="talk"); }
+function setStatus(t, mode){ $("status").textContent=t; const o=$("orb"); o.classList.toggle("talking",mode==="talk"); o.classList.toggle("thinking",mode==="think"); $("stage").classList.toggle("talking", mode==="talk"); updateGuide(); }
+// One plain sentence that always says what to do right now: listen, answer, then score.
+function updateGuide(){
+  if (!$("guide") || !S.queue?.[S.idx]) return;
+  const typed = S.queue[S.idx].mode==="type", has = $("answer").value.trim().length >= 15;
+  let step, tip;
+  if ($("stage").classList.contains("talking")) { step="listen"; tip="Listen to the question."; }
+  else if (S.recording) { step="answer"; tip="Recording. Talk, then press the mic again when you're done."; }
+  else if (S.transcribing) { step="answer"; tip="Writing down what you said..."; }
+  else if (has) { step="score"; tip = typed ? "Done? Press Score my answer." : "Check the words below, fix anything we misheard, then press Score my answer."; }
+  else { step="answer"; tip = typed ? "Type your answer in the box below." : "Press the mic button and answer out loud."; }
+  const order=["listen","answer","score"], at=order.indexOf(step);
+  document.querySelectorAll("#guide span").forEach(x=>{ const i=order.indexOf(x.dataset.g); x.classList.toggle("on", i===at); x.classList.toggle("done", i<at); });
+  if ($("nextTip").textContent!==tip) $("nextTip").textContent=tip;
+  $("selfRate").classList.toggle("hide", step!=="score");
+}
 
 // ---------- the call: timer and an optional camera preview that never leaves this device ----------
 var callTimer=null, camStream=null; // var: show() can run before this line during page load
@@ -1274,15 +1431,25 @@ $("camBtn").onclick = ()=> camStream ? camOff() : camOn();
 
 // ---------- voice: Deepgram Aura on Workers AI, browser voice as fallback ----------
 let currentAudio = null;
+// When the server voice isn't available, use the most natural voice this device has (Edge "Natural", Google, Apple "Enhanced").
+const NICE_VOICE = [/natural/i, /neural/i, /online/i, /google/i, /premium|enhanced/i, /\b(aria|jenny|ava|samantha|allison|susan|serena|paulina|monica|sabina)\b/i];
+function bestVoice(lg){
+  let vs=[]; try{ vs = speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().startsWith(lg)); }catch{}
+  if (!vs.length) return null;
+  for (const re of NICE_VOICE){ const v = vs.find(v=>re.test(v.name)); if (v) return v; }
+  return vs.find(v=>v.localService===false) || vs.find(v=>/us|mx/i.test(v.lang)) || vs[0];
+}
+try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = ()=>{}; }catch{}
 function browserSay(text){
   return new Promise((res)=>{
     if (!("speechSynthesis" in window)) return res();
-    const u=new SpeechSynthesisUtterance(text); u.rate=1.03; u.onend=res; u.onerror=res;
+    const u=new SpeechSynthesisUtterance(text); u.rate=0.97; u.pitch=1; u.onend=res; u.onerror=res;
     const lg = S.plan?.lang==="es" ? "es" : "en"; u.lang = lg==="es" ? "es-US" : "en-US";
-    try{ const v = speechSynthesis.getVoices().find(v=>v.lang && v.lang.toLowerCase().startsWith(lg)); if (v) u.voice=v; }catch{}
+    const v = bestVoice(lg); if (v){ u.voice=v; u.lang=v.lang; }
     speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 25000);
   });
 }
+const voiceCache = new Map(); // text -> audio blob, so "Restart question" replays without using more AI time
 let sayToken=0, sayResolve=null;
 function turnText(){ if (!$("resultArea").classList.contains("hide")) return "Answer scored. Read your feedback."; return $("recRow").classList.contains("hide") ? "Your turn. Type your answer." : "Your turn. Press the mic to answer."; }
 async function say(text, opts={}){
@@ -1292,12 +1459,16 @@ async function say(text, opts={}){
   let spoke=false;
   if (S.serverVoice !== false){
     try{
-      const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 9000);
+      let blob = voiceCache.get(text);
+      if (!blob){
+      const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 12000);
       const r = await fetch("/api/speak", { method:"POST", headers:{ "content-type":"application/json", "x-clutch-session": S.plan?.session_id || "" }, body: JSON.stringify({ text, lang: S.plan?.lang==="es" ? "es" : "en", cache: !!opts.cache }), signal: ctl.signal });
       clearTimeout(to);
       const m = r.headers.get("x-clutch-meta"); if (m) try{ logMeta(JSON.parse(m)); }catch{}
       if (!r.ok || !(r.headers.get("content-type")||"").includes("audio")) throw new Error("no audio");
-      const url = URL.createObjectURL(await r.blob());
+      blob = await r.blob(); if (voiceCache.size > 30) voiceCache.clear(); voiceCache.set(text, blob);
+      }
+      const url = URL.createObjectURL(blob);
       if (my!==sayToken) { URL.revokeObjectURL(url); return; }   // a newer line or the mic took over
       await new Promise((res)=>{ sayResolve=res; currentAudio=new Audio(url); currentAudio.onended=res; currentAudio.onerror=res; currentAudio.play().catch(res); });
       URL.revokeObjectURL(url); spoke=true; S.serverVoice=true;
@@ -1364,25 +1535,35 @@ const employerOf = (job)=> (job.split("\n")[1]||"").split(",")[0].trim();
 S.lang = "en";
 document.querySelectorAll("#langSeg button").forEach(b=> b.onclick=()=>{ S.lang=b.dataset.lang; document.querySelectorAll("#langSeg button").forEach(x=>x.classList.toggle("on", x===b)); });
 const areaLabel = ()=>{ const k = S.plan?.bank || S.plan?.key || ""; return (k ? k === "pharm" : (S.plan?.role||"").toLowerCase().includes("pharmacy")) ? "PTCE area" : "Topic"; };
+const FIELDS = [["healthcare","Healthcare"],["tech","Tech"],["science","Science and lab"],["general","Everyday jobs"]];
 function renderPresets(){
   $("presets").innerHTML = Object.entries(PRESETS).filter(([,p])=>p.track===S.track)
-    .map(([k,p])=>`<button class="preset ${S.preset===k?"on":""}" data-k="${k}"><span>${esc(p.label)}</span></button>`).join("");
+    .map(([k,p])=>`<button class="preset ${S.preset===k?"on":""}" data-k="${k}" aria-pressed="${S.preset===k}"><span>${esc(p.label)}</span></button>`).join("");
   document.querySelectorAll(".preset").forEach(b=> b.onclick=()=>{
-    S.preset=b.dataset.k; $("job").value=withCompany(PRESETS[S.preset].job);
-    document.querySelectorAll(".preset").forEach(x=>x.classList.toggle("on", x===b));
+    S.preset=b.dataset.k; S.jobOpen=false; $("job").value=withCompany(PRESETS[S.preset].job);
+    document.querySelectorAll(".preset").forEach(x=>{ x.classList.toggle("on", x===b); x.setAttribute("aria-pressed", String(x===b)); });
+    syncJobView();
   });
+  syncJobView();
 }
+// With a sample role picked, the posting is tucked away behind one line so there's nothing to read or fix.
+function syncJobView(){
+  const ready = !!(S.preset && PRESETS[S.preset] && !S.jobOpen && $("job").value === withCompany(PRESETS[S.preset].job));
+  $("jobReady").classList.toggle("hide", !ready); $("jobEditor").classList.toggle("hide", ready);
+  if (ready) $("jobReadyName").textContent = PRESETS[S.preset].label.toLowerCase().replace(/^(emt|ux)/i, m=>m.toUpperCase());
+}
+$("jobEdit").onclick = (e)=>{ e.preventDefault(); S.jobOpen=true; syncJobView(); $("job").focus(); };
 // Optional company name: swaps the sample employer in the posting for a real one
 function withCompany(job){
   const c = ($("company").value||"").trim().slice(0,60);
   const sample = employerOf(job);
   return c && sample ? job.split(sample).join(c) : job;
 }
-$("company").addEventListener("input", ()=>{ if (S.preset) $("job").value = withCompany(PRESETS[S.preset].job); });
+$("company").addEventListener("input", ()=>{ if (S.preset && !S.jobOpen) $("job").value = withCompany(PRESETS[S.preset].job); syncJobView(); });
 
 function setTrack(t){
   if (S.track!==t && S.preset && PRESETS[S.preset].track!==t){ if ($("job").value===PRESETS[S.preset].job) $("job").value=""; S.preset=null; }
-  S.track=t; document.querySelectorAll("#trackSeg button").forEach(b=>b.classList.toggle("on", b.dataset.track===t)); renderPresets();
+  S.track=t; document.querySelectorAll("#trackSeg button").forEach(b=>{ b.classList.toggle("on", b.dataset.track===t); b.setAttribute("aria-selected", String(b.dataset.track===t)); }); renderPresets();
 }
 document.querySelectorAll("#trackSeg button").forEach(b=> b.onclick=()=>setTrack(b.dataset.track));
 renderPresets();
@@ -1421,9 +1602,9 @@ $("resumeRemove").onclick = (e)=>{ e.preventDefault(); resumeReset(); };
 $("resumePasteToggle").onclick = (e)=>{ e.preventDefault(); const t=$("resume"); t.classList.toggle("hide"); $("resumePasteToggle").textContent = t.classList.contains("hide") ? "Paste resume text instead" : "Hide resume text"; if (!t.classList.contains("hide")) t.focus(); };
 
 $("goBtn").onclick = async ()=>{
-  const job=$("job").value.trim(); if (job.length<40){ toast("Paste a job posting first, or choose a sample role in step 1."); $("job").focus(); return; }
+  const job=$("job").value.trim(); if (job.length<40){ toast("Tap a job in step 1, or paste a job posting in step 2."); S.jobOpen=true; syncJobView(); $("presets").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   S.myName = $("name").value.trim() || "Anonymous";
-  if (S.classCode && !S.user && !$("name").value.trim()){ toast("Add your name in step 4 so your instructor knows it's you."); $("name").focus(); return; }
+  if (S.classCode && !S.user && !$("name").value.trim()){ toast("Add your name in step 3 so your instructor knows it's you."); $("name").focus(); return; }
   $("goBtn").disabled=true; $("planStatus").innerHTML='<span class="spinner"></span>Reading the posting and writing your questions';
   try{
     S.plan = await api("/api/plan", { job, resume:$("resume").value, track:S.track, preset:S.preset||"", level:levelFromProgress(), lang:S.lang, class_code:S.classCode||"" }); S.quick=false;
@@ -1438,9 +1619,9 @@ function renderBrief(){
   $("bMeta").textContent = [p.company!=="Unknown"?p.company:"", p.level].filter(Boolean).join(", ");
   $("bSkills").innerHTML = p.skills.map(s=>`<div class="skill"><span>${esc(s.name)}</span><span class="weight" title="Importance ${s.weight} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=s.weight?"f":""}"></i>`).join("")}</span></div>`).join("");
   $("bGaps").innerHTML = p.gaps.map(g=>`<li>${esc(g)}</li>`).join("");
-  $("bQs").innerHTML = p.questions.map((q,i)=>`<div class="round"><span class="n">${i+1}</span><span class="t">${esc(q.type)}</span><span class="muted hide-sm">Revealed when you start</span>
-    <span class="seg" role="group" aria-label="Answer mode for question ${i+1}"><button data-i="${i}" data-m="speak" class="on">Speak</button><button data-i="${i}" data-m="type">Type</button></span></div>`).join("");
+  $("bQs").innerHTML = p.questions.map((q,i)=>`<div class="round"><span class="n">${i+1}</span><span class="t">${esc(q.type)}</span><span class="muted hide-sm">You'll hear it when you start</span></div>`).join("");
   S.queue.forEach(q=>q.mode="speak");
+  document.querySelectorAll("#modeSeg button").forEach(x=>x.classList.toggle("on", x.dataset.m==="speak"));
   const lvl = { 1:"Difficulty: easier, to build your base", 2:"Difficulty: standard", 3:"Difficulty: harder, because you've been scoring well" }[p.difficulty||2];
   $("bChips").innerHTML = [lvl, p.lang==="es" ? "En español" : "", p.bank ? "Hand-written questions with a patient safety check" : "", p.klass ? `Class: ${p.klass.name}` : ""].filter(Boolean).map(t=>`<span class="infochip">${esc(t)}</span>`).join("");
   const m = p.resume_match;
@@ -1452,15 +1633,15 @@ function renderBrief(){
       ${m.rewrites.length?`<p class="lbl" style="margin-top:14px">Suggested rewrites, using only facts already on your resume</p>${m.rewrites.map(x=>`<div class="rw"><div><small>Now</small>${esc(x.before)}</div><div><small>Try</small>${esc(x.after)}</div></div>`).join("")}`:""}`;
     $("bResume").classList.remove("hide");
   } else $("bResume").classList.add("hide");
-  document.querySelectorAll("#bQs .seg button").forEach(b=> b.onclick=()=>{
-    S.queue[+b.dataset.i].mode=b.dataset.m;
-    b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b));
-  });
   const co = p.company!=="Unknown" ? p.company : "";
   $("whoCo").textContent = co || p.role;
   $("avatar").textContent = (co||p.role).split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "HM";
 }
 
+document.querySelectorAll("#modeSeg button").forEach(b=> b.onclick=()=>{
+  S.queue.forEach(q=>q.mode=b.dataset.m);
+  document.querySelectorAll("#modeSeg button").forEach(x=>x.classList.toggle("on", x===b));
+});
 // ---------- interview ----------
 function renderProgress(){
   const mains = S.queue.filter(q=>!q.followup && !q.retry);
@@ -1493,10 +1674,10 @@ async function askQuestion(first){
   $("answerArea").classList.remove("hide"); $("resultArea").classList.add("hide");
   $("heardNote").classList.add("hide"); S.selfRate=0; document.querySelectorAll("#selfRate button").forEach(b=>b.classList.remove("on"));
   $("whyLog").innerHTML=""; $("whyInput").value=""; $("whyForm").classList.remove("hide"); $("storyBtn").disabled=false; $("storyBtn").textContent="Save to my stories";
-  $("submitBtn").disabled=false; renderProgress();
+  $("submitBtn").disabled=false; renderProgress(); updateGuide();
   const pre = q.retry ? (S.plan.lang==="es" ? "Intentémoslo otra vez." : "Let's try that again.") : (first && S.plan.opener ? S.plan.opener : "");
   if (pre) await say(pre);
-  if (S.queue[S.idx]===q) await say(q.q, { cache:true });   // question audio is cached and reused for free
+  if (S.queue[S.idx]===q) await say(q.q, { cache: !!(S.plan?.bank || S.plan?.quick) && !q.followup });   // hand-written question audio is cached and reused for free
   if (typed) $("answer").focus();
   else if (S.quick && !S.recording && !$("s-room").classList.contains("hide") && S.queue[S.idx]===q){
     $("autoNote").textContent="Recording. Answer out loud, up to 60 seconds."; $("autoNote").classList.remove("hide");
@@ -1557,7 +1738,7 @@ async function stopRec(){
     else { $("sttNote").textContent = browserText ? "" : "No speech was picked up. Check your mic and try again, or type your answer."; if (browserText) $("heardNote").classList.remove("hide"); }
   }catch{ $("sttNote").textContent = browserText ? "Transcript ready." : "Transcription didn't work. Type your answer instead."; }
   S.transcribing=false;
-  setStatus("Submit when you're ready", null);
+  setStatus("Press Score my answer when you're ready", null);
 }
 // Stop the mic immediately without transcribing (used by restart / leaving the interview)
 function cancelRec(){
@@ -1568,6 +1749,7 @@ function cancelRec(){
   S.recording=false; S.recStarting=false; S.transcribing=false; $("stage").classList.remove("you");
   $("recBtn").classList.remove("on"); $("recBtn").setAttribute("aria-label","Record your answer");
 }
+$("answer").addEventListener("input", updateGuide);
 $("recBtn").onclick = ()=> { $("autoNote").classList.add("hide"); S.recording ? stopRec() : startRec(); };
 document.addEventListener("keydown",(e)=>{
   if (e.code!=="Space" || $("s-room").classList.contains("hide") || $("answerArea").classList.contains("hide")) return;
@@ -2055,9 +2237,9 @@ async function joinClass(code, quiet){
     S.classCode = c.code; S.klass = c;
     $("classBarText").innerHTML = `You're practicing in <b>${esc(c.name)}</b>${c.org?` with ${esc(c.org)}`:""}. Your scores go to your instructor.`;
     $("classBar").classList.remove("hide");
-    setTrack(c.track==="tech"?"tech":"healthcare");
-    S.preset = PRESETS[c.preset] ? c.preset : null; renderPresets();
-    $("job").value = c.job || "";
+    setTrack(["tech","healthcare","science","general"].includes(c.track) ? c.track : "healthcare");
+    S.preset = PRESETS[c.preset] ? c.preset : null; S.jobOpen=false;
+    $("job").value = c.job || ""; renderPresets();
     history.replaceState(null, "", "/?class="+c.code);
     if (!quiet) toast(`Joined ${c.name}.`);
     show("s-setup"); setTimeout(()=>$("classBar").scrollIntoView({behavior:"smooth", block:"center"}), 80);
@@ -2150,7 +2332,7 @@ checkActive();
 // ---------- instructors page ----------
 function openClassPage(){
   $("classJoin").classList.remove("hide"); $("classCreate").classList.remove("hide"); $("classMade").classList.add("hide"); $("classDash").classList.add("hide"); $("pilotBox").classList.remove("hide");
-  $("cPreset").innerHTML = Object.entries(PRESETS).map(([k,p])=>`<option value="${k}">${esc(p.label)}</option>`).join("") + `<option value="">Custom posting</option>`;
+  $("cPreset").innerHTML = FIELDS.map(([t,name])=>`<optgroup label="${name}">${Object.entries(PRESETS).filter(([,p])=>p.track===t).map(([k,p])=>`<option value="${k}">${esc(p.label)}</option>`).join("")}</optgroup>`).join("") + `<option value="">Custom posting</option>`;
   if (!$("cJob").value) { $("cPreset").value = "pharm"; $("cJob").value = PRESETS.pharm.job; }
   renderMyClasses(); show("s-class");
 }
@@ -2215,7 +2397,7 @@ $("importForm").onsubmit = async (e)=>{
     const r = await fetch("/api/import-job", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ url }) });
     const d = await r.json().catch(()=>({}));
     if (!r.ok || !d.text) throw new Error(d.error || "Couldn't read that link. Paste the description instead.");
-    $("job").value = d.text; S.preset=null; renderPresets();
+    $("job").value = d.text; S.preset=null; S.jobOpen=true; renderPresets();
     note.textContent = `Imported from ${d.source}. Check it looks right, then keep going.`;
   }catch(err){ note.style.color="var(--bad)"; note.textContent = err.message; $("job").focus(); }
   finally{ $("importBtn").disabled=false; }

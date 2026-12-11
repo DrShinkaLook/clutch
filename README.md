@@ -45,7 +45,7 @@ It's a work in progress. Issues and ideas are welcome.
 
 Screenshots are from the live site with real AI feedback.
 
-**Hosting, database and AI models, all on Cloudflare:** Workers + Static Assets (hosting and API), D1 (SQL leaderboard and report cards), Workers AI (Llama 3.3 70B, Whisper and MeloTTS, with Deepgram Aura optional), AI Gateway (analytics, with prompt logging turned off), and a Cron Trigger (daily cleanup).
+**Hosting, database and AI models, all on Cloudflare:** Workers + Static Assets (hosting and API), D1 (SQL leaderboard and report cards), Workers AI (Llama 3.3 70B, Whisper, Deepgram Aura-2 and MeloTTS voices), AI Gateway (analytics, with prompt logging turned off), and a Cron Trigger (daily cleanup).
 
 ## What's live right now
 
@@ -108,14 +108,28 @@ Check it at `/api/health`. You want `"db":"d1"`. If D1 gives you trouble, the KV
 - **Next steps from your weakest answers** plus hand-picked free resources (PTCB, ISMP, HHS HIPAA, CDC, IHI SBAR), every link checked.
 - **Privacy page and Delete my data.**
 
+## Roles
+
+24 sample roles in four fields, each with a realistic sample posting. Pick one and go, or paste any real posting.
+
+| Field | Roles |
+|---|---|
+| Healthcare | Pharmacy technician, registered nurse (new grad), nursing assistant (CNA), medical assistant, phlebotomist, EMT, dental assistant, medical receptionist, clinical applications analyst |
+| Tech | Software engineering intern, data analyst intern, IT support, cybersecurity analyst intern, web developer intern, network technician |
+| Science and lab | Research lab assistant (biology), biotech manufacturing technician, clinical research coordinator, quality control lab analyst |
+| Everyday jobs | Retail sales associate, customer service representative, barista / food service, administrative assistant, bank teller, warehouse associate |
+
+Each field has its own grading notes (patient safety for healthcare, SOPs and honest data for labs, calm customer service and policy for everyday jobs) and its own leaderboard tab.
+
 ## Staying inside the free plan
 
 Workers AI's free plan includes 10,000 neurons a day (resets at midnight UTC). Clutch keeps a running count:
-- The voice uses MeloTTS (almost free), and the audio for hand-written questions is saved and reused.
+- The interviewer speaks with Deepgram Aura-2 (a calm, natural voice: "athena" in English, "estrella" in Spanish) while the day's budget is under 35%, then Aura-1, then MeloTTS (almost free). Audio for hand-written questions is made once with the best voice, saved and reused for free. In the browser, each line is kept so "Restart question" replays without using more AI time.
+- If the server voice is off, Clutch picks the most natural voice the device has (Edge "Natural" voices, Google voices, Apple "Enhanced" voices).
 - Report wording, translation and "ask about your feedback" use the small Llama 3.1 8B fp8-fast model. Grading uses Llama 3.3 70B.
 - At 75% of the day's budget everything moves to the small model; at 85% the browser's own voice takes over; at 100% people see when it resets.
 
-Roughly: a full spoken interview costs about 1,000 neurons and a Question of the day about 200. On Workers Paid ($5/month) set `AI_UNLIMITED = "1"` to turn the limits off, and `VOICE = "aura"` for the Deepgram voice.
+Roughly: a full spoken interview costs about 1,000 neurons and a Question of the day about 200. On Workers Paid ($5/month) set `AI_UNLIMITED = "1"` to turn the limits off, and `VOICE = "aura"` to always use the Deepgram voice (`VOICE = "melo"` always uses MeloTTS; `VOICE_SPEAKER` picks another Aura-2 English speaker).
 
 ## Bot protection (Cloudflare Turnstile, free)
 

@@ -1,5 +1,6 @@
 // Clutch: free spoken mock interviews built from the real job posting. 100% on Cloudflare Workers + Workers AI.
 import { clip, shortQ, shortName, resumeMatch, verifyEvidence, nextSteps } from "./grading.js";
+import { TTS_AURA1, TTS_MELO, SPEAKER, voicePlan, voiceCost } from "./voice.js";
 import { BANK, BANK_KEYWORDS, BANK_ROLES, pickThree, pickOne, dailyFor, bankFor, safetyCheck } from "./bank.js";
 // Routes:
 //   POST /api/plan        job posting (+ resume, track) -> skills, gaps, 3 tailored questions
@@ -27,9 +28,6 @@ const LLM_FALLBACK = "@cf/meta/llama-3.1-8b-instruct";
 const LLM_FAST = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"; // about 6x cheaper: used for simple steps (report wording, translation, "why did I get this?")
 const STT = "@cf/openai/whisper";
 // Voice: MeloTTS costs almost nothing on the free plan (18.63 neurons per audio minute).
-// Deepgram Aura-2 sounds better but costs 2,727 neurons per 1,000 characters, so it's only used if you set VOICE = "aura" (paid plan).
-const TTS_MELO = ["@cf/myshell-ai/melotts"];
-const TTS_AURA = ["@cf/deepgram/aura-2-en", "@cf/deepgram/aura-1", "@cf/myshell-ai/melotts"];
 
 // ---------- Bot protection: Cloudflare Turnstile (free) ----------
 // On when TURNSTILE_SITE_KEY and TURNSTILE_SECRET are set. A passed check is remembered for 12 hours in a signed cookie,
@@ -98,7 +96,6 @@ async function ensureBudget(env, need = 300) {
   if (limitsOn(env) && (await usageNow(env)) + need > DAILY_NEURONS) throw new LimitError("limit");
 }
 const isQuotaError = (e) => /4006|neuron|daily free allocation|quota|exceeded your|capacity/i.test(String(e?.message || e));
-let ttsWorking = -1; // remembers which voice model works in this isolate (index into the active list)
 
 const memoryBoard = []; // used only if the KV binding "LB" isn't configured
 const memoryReports = new Map();
@@ -319,6 +316,9 @@ async function askText(env, system, user, max_tokens, meta) {
   return String(out?.response ?? "").trim();
 }
 
+// Fields a role can belong to. "general" covers everyday jobs like retail, food service and office work.
+const TRACKS = ["tech", "healthcare", "science", "general"];
+const normTrack = (t, dflt = "tech") => (TRACKS.includes(t) ? t : dflt);
 const TRACK_NOTES = {
   healthcare: `This is a HEALTHCARE role. Make the role-specific question a realistic patient-safety or compliance scenario
 (e.g. catching a dosing/order error, HIPAA privacy, a difficult patient or provider, high-volume pressure without cutting corners).
@@ -326,6 +326,13 @@ Grade answers on patient safety, escalation to the right person, accuracy and em
 Pharmacy technicians may translate a prescription but may not interpret it or counsel patients: clinical calls belong to the pharmacist. Never reward a technician giving clinical advice or changing a dose on their own.`,
   tech: `This is a TECH role. Make the technical question something answerable out loud without a whiteboard
 (e.g. explain a design trade-off, debug a scenario, walk through how something works).`,
+  science: `This is a SCIENCE or LAB role (biology, chemistry, biotech, research). Make the technical question about real lab work
+answerable out loud: following an SOP, accurate measurement and record-keeping, contamination or a failed control, lab safety and PPE.
+Reward accuracy, honest documentation (never changing or hiding data), following procedures and asking the supervisor or PI when unsure.
+If the role works with patients or study participants, include consent and privacy.`,
+  general: `This is an EVERYDAY JOB (retail, customer service, food service, office, banking, warehouse). Make the questions about
+real situations in this job: an upset customer, a busy rush, a mistake with money or an order, safety, being reliable and working with a team.
+Reward staying calm and polite, following store or company policy, honesty, and getting a manager when something is beyond the role.`,
 };
 
 
@@ -489,6 +496,16 @@ const FALLBACK_QS = {
     { type: "technical", q: "A patient is at the counter and their prescription claim just got rejected by insurance. Walk me through exactly how you figure out why it was rejected and what you do next for each common rejection reason.", looking_for: "Reading reject codes (PA required, not covered, refill too soon), next steps for each, patient not left without medication" },
     { type: "role", q: "You are entering a new prescription and the dose looks far higher than normal for this patient, but the pharmacist is buried in verifications and the line is long. Walk me through exactly what you would do and why.", looking_for: "Patient safety over speed: double-check, hold, escalate clearly to the pharmacist, document, communicate with the patient" },
   ],
+  science: [
+    { type: "behavioral", q: "Lab work means a lot of careful, repeated steps, and mistakes happen. Tell me about a time you made a mistake or got an unexpected result in a lab or project: what happened, what you did about it, and what you learned.", looking_for: "Owning the mistake; telling the supervisor or PI right away; recording it honestly instead of hiding or changing data; a concrete fix; what they do differently now." },
+    { type: "technical", q: "You run an experiment and your control sample gives a result that doesn't make sense, so the whole run may be off. Walk me through, step by step, what you would check and who you would tell.", looking_for: "Not ignoring or deleting the result; checking reagents, labels, calibration and the SOP; repeating carefully; documenting everything in the notebook; telling the supervisor before reporting results." },
+    { type: "role", q: "Our lab follows written procedures and strict safety rules. Tell me how you keep yourself and your samples safe and accurate during a busy day, and what you do when you aren't sure about a step.", looking_for: "Following the SOP exactly; PPE and safe handling; labeling and record-keeping; asking the supervisor instead of guessing; keeping the bench clean to avoid contamination." },
+  ],
+  general: [
+    { type: "behavioral", q: "Our customers can get frustrated when things go wrong, especially when we're busy. Tell me about a time you helped someone who was upset: what was going on, what you said and did, and how it ended.", looking_for: "Staying calm and polite; listening and saying sorry; fixing what they could within policy; getting a manager when needed; a clear ending." },
+    { type: "technical", q: "It's the busiest hour of the day, the line is long, a coworker called out, and a customer says you got their order wrong. Walk me through exactly what you would do.", looking_for: "Staying calm; fixing the customer's problem quickly and kindly; letting the manager know about the short staffing; prioritizing; teamwork; keeping accuracy under pressure." },
+    { type: "role", q: "We need people we can count on every shift. Tell me about a time you showed you were reliable, like at a job, school, sports or helping your family, and what you did when something made it hard.", looking_for: "A specific example; showing up and following through; communicating early when there was a problem; responsibility; a result." },
+  ],
 };
 // A usable question is a full sentence with context, not a fragment like "Describe a time".
 const goodQ = (q) => {
@@ -526,7 +543,7 @@ async function plan(req, env) {
     if (klass) { if (String(klass.job || "").trim().length >= 40) job = klass.job; track = klass.track; }
   }
   if (String(job).trim().length < 40) return json({ error: "Paste a longer job posting (at least a few lines)." }, 400);
-  const tk = track === "healthcare" ? "healthcare" : "tech";
+  const tk = normTrack(track);
   const LEVEL_NOTE = {
     1: "DIFFICULTY: easier. Straightforward, common questions an entry-level candidate should expect.",
     2: "DIFFICULTY: standard first-round questions.",
@@ -572,7 +589,7 @@ GOOD examples:
       if (qs2.length > qs.length) { r = { ...r, ...r2 }; qs = qs2; }
     } catch {}
   }
-  const bankQs = FALLBACK_QS[tk];
+  const bankQs = FALLBACK_QS[tk] || FALLBACK_QS.tech;
   for (const fb of bankQs) if (qs.length < 3 && !qs.some((q) => q.type === fb.type)) qs.push(fb);
   for (const fb of bankQs) if (qs.length < 3) qs.push(fb);
 
@@ -706,7 +723,7 @@ async function grade(req, env) {
     });
   }
 
-  const tk = track === "healthcare" ? "healthcare" : "tech";
+  const tk = normTrack(track);
   const system = `You are a friendly, realistic hiring manager grading ONE interview answer from an entry-level or student candidate for a ${clip(role, 100)} role.
 ${TRACK_NOTES[tk]}
 Key skills for the role: ${clip((skills || []).map((s) => s.name || s).join(", "), 400)}.
@@ -733,7 +750,7 @@ Return JSON:
  "strengths": [ string, string ],
  "fixes": [ string, string ]  (specific and actionable, in a kind, coaching tone),
  "better_answer": string (a stronger first-person version of THEIR answer, max 110 words. Keep their real details. Never invent facts, names, numbers or results they didn't say; where a detail is missing, write a placeholder in brackets like [how many patients]),
- "spoken_feedback": string (what you'd say out loud to them, max 30 words, encouraging but direct),
+ "spoken_feedback": string (what you'd say out loud to them, max 25 words, in a calm, warm voice like a kind coach: one thing they did well, then the one fix. Plain words, no lists, no scores),
  "evidence": { "clarity": string, "structure": string, "depth": string, "relevance": string }  (for each, copy the EXACT words from the candidate's answer, 3 to 15 words, that most affected that score; "" if nothing fits. Never paraphrase.),
  "follow_up": string (the ONE probing follow-up a real interviewer would ask next: a COMPLETE question of 15 to 40 words that first references something specific they said (e.g. "You mentioned you flagged it to the pharmacist."), then asks for a concrete detail. Never a fragment${is_followup ? '; return "" since this already was a follow-up' : ""})
 }`;
@@ -791,6 +808,7 @@ async function toBytes(out) {
   return null;
 }
 
+const ttsBroken = {}; // model -> time it last failed, so a broken model is skipped for a while
 async function speak(req, env) {
   const meta = [];
   if (!(await hasSession(req, env))) return json({ error: "Start an interview first." }, 401);
@@ -798,25 +816,31 @@ async function speak(req, env) {
   const t = clip(text, 700).trim();
   const lg = lang === "es" ? "es" : "en";
   if (!t) return json({ audio: null, _meta: meta });
-  const models = env.VOICE === "aura" && lg === "en" ? TTS_AURA : TTS_MELO;
-  const key = cache && env.DB ? await sha256hex(`${models[0]}|${lg}|${t}`) : "";
+  const used = limitsOn(env) ? (await usageNow(env)) / DAILY_NEURONS : 0;
   const audioResponse = (bytes, hit) => new Response(bytes, { headers: { "content-type": "audio/mpeg", "cache-control": "no-store", "x-clutch-meta": JSON.stringify(meta), "x-clutch-cache": hit ? "hit" : "miss" } });
+  const plan = voicePlan(lg, used, !!cache, String(env.VOICE || "").toLowerCase());
+  const keyFor = async (model) => (cache && env.DB ? await sha256hex(`${model}|${SPEAKER[lg]}|${lg}|${t}`) : "");
   // Hand-written questions repeat, so their audio is made once and reused for free.
-  if (key) {
-    const row = await (await d1(env)).prepare("SELECT audio FROM tts_cache WHERE key = ?").bind(key).first();
-    if (row) return audioResponse(Uint8Array.from(atob(row.audio), (c) => c.charCodeAt(0)), true);
+  if (cache && env.DB) {
+    for (const model of voicePlan(lg, 0, true)) {   // any voice already made for this line, best first
+      const row = await (await d1(env)).prepare("SELECT audio FROM tts_cache WHERE key = ?").bind(await keyFor(model)).first();
+      if (row) return audioResponse(Uint8Array.from(atob(row.audio), (c) => c.charCodeAt(0)), true);
+    }
   }
   // Save the daily budget for grading: near the limit the browser's own voice takes over.
-  if (limitsOn(env) && (await usageNow(env)) > DAILY_NEURONS * 0.85) return json({ audio: null, error: "Voice paused to save today's AI time." }, 503);
-  const order = ttsWorking >= 0 && ttsWorking < models.length ? [models[ttsWorking], ...models.filter((_, i) => i !== ttsWorking)] : models;
+  if (limitsOn(env) && used > 0.85) return json({ audio: null, error: "Voice paused to save today's AI time." }, 503);
+  const now = Date.now();
+  const order = [...plan.filter((m) => !(now - (ttsBroken[m] || 0) < 600000)), ...plan.filter((m) => now - (ttsBroken[m] || 0) < 600000)];
   let lastErr = new Error("No voice model answered");
   for (const model of order) {
     try {
-      const input = model.includes("melotts") ? { prompt: t, lang: lg } : { text: t };
+      const input = model === TTS_MELO ? { prompt: t, lang: lg } : { text: t, speaker: env.VOICE_SPEAKER && lg === "en" ? String(env.VOICE_SPEAKER) : SPEAKER[lg] };
+      if (model === TTS_AURA1) input.speaker = "luna";
       const bytes = await toBytes(await runAI(env, model, input, meta));
       if (!bytes || bytes.length < 400) throw new Error("empty audio from " + model);
-      ttsWorking = models.indexOf(model);
-      await usageAdd(env, model.includes("melotts") ? (t.length / 900) * 18.63 : (t.length / 1000) * (model.includes("aura-2") ? 2727.27 : 1363.64));
+      delete ttsBroken[model];
+      await usageAdd(env, voiceCost(model, t.length));
+      const key = await keyFor(model);
       if (key && bytes.length < 900_000) {
         let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
         try { await (await d1(env)).prepare("INSERT OR REPLACE INTO tts_cache (key, audio, at) VALUES (?, ?, ?)").bind(key, btoa(bin), Date.now()).run(); } catch {}
@@ -824,6 +848,7 @@ async function speak(req, env) {
       return audioResponse(bytes, false);
     } catch (err) {
       if (err instanceof LimitError) return json({ audio: null, error: "Voice paused for today." }, 503);
+      ttsBroken[model] = Date.now();
       lastErr = err;
     }
   }
@@ -1201,7 +1226,7 @@ async function classCreate(req, env, url) {
   const job = clip(b.job, 6000).trim();
   if (!name) return json({ error: "Give the class a name, like \"Pharmacy Tech Cohort, Spring 2027\"." }, 400);
   if (job.length < 40) return json({ error: "Pick a role or paste a job posting for students to practice." }, 400);
-  const track = b.track === "tech" ? "tech" : "healthcare";
+  const track = normTrack(b.track, "healthcare");
   const db = await d1(env);
   let code = "";
   for (let i = 0; i < 5 && !code; i++) {
@@ -1296,7 +1321,7 @@ async function leaderboard(req, env) {
   const storage = env.DB ? "d1" : env.LB ? "kv" : "memory";
   if (req.method === "GET") {
     const u = new URL(req.url);
-    const track = ["tech", "healthcare"].includes(u.searchParams.get("track")) ? u.searchParams.get("track") : null;
+    const track = TRACKS.includes(u.searchParams.get("track")) ? u.searchParams.get("track") : null;
     const limit = Math.max(1, Math.min(50, Number(u.searchParams.get("limit")) || 15));
     return json({ board: await store.board(env, limit, track), storage, track: track || "all" });
   }
@@ -1316,7 +1341,7 @@ async function leaderboard(req, env) {
       name: cleanName(rep.name),
       score: clamp(rep.overall, 0, 100),
       role: clip(rep.role, 60),
-      track: rep.track === "healthcare" ? "healthcare" : "tech",
+      track: normTrack(rep.track),
       share_id: id,
       show_full: !!show_full,
       at: Date.now(),

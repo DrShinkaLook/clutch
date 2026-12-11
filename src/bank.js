@@ -375,7 +375,7 @@ const ROLE_RULES = {
     scopeWhy: "Never change an order or give a questionable dose on your own. Clarify with the prescriber first.",
     scopeWarn: "Say clearly that the change came from a provider's order or protocol.",
   },
-  generic: { who: "your supervisor", escalate: /\b(supervisor|manager|provider|nurse|pharmacist|doctor)\b/i, clinical: /x^/, scope: [], scopeWhy: "", scopeWarn: "" },
+  generic: { who: "your supervisor", escalate: /\b(supervisor|manager|provider|nurse|RN|pharmacist|doctor|physician|dentist|hygienist|paramedic|medical\s+control|charge\s+nurse|team\s+lead|lead|office\s+manager)\b/i, clinical: /x^/, scope: [], scopeWhy: "", scopeWarn: "" },
 };
 // "I wouldn't guess" or "I'd never give it anyway" must not count as the unsafe thing.
 // A match is ignored when a negation sits just before it in the same clause.
